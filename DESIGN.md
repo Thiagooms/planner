@@ -439,9 +439,10 @@ Existe para cumprir a meta de 15 segundos no celular. Dia, hora, tipo e repetiç
 A fila tem duas colunas para mostrar a regra mais difícil do produto: as datas ficam paradas à esquerda e os conteúdos descem à direita.
 
 - "Empurrar" abre um espaço "Livre" naquela data e leva o conteúdo e os seguintes uma posição para baixo. O último pode passar a "Sem data", e continua visível.
-- O aviso diz qual conteúdo foi empurrado e oferece "Desfazer". O mesmo comando fica no topo do painel depois que o aviso some.
+- O aviso diz qual conteúdo foi empurrado e oferece "Desfazer". O mesmo comando fica na linha do espaço "Livre" depois que o aviso some.
 - O foco acompanha o conteúdo empurrado.
-- Conteúdo já trabalhado aparece sem ação.
+- "Editar" abre o conteúdo para trocar o texto, mudar a posição ou remover.
+- Conteúdo já trabalhado aparece sem ação. A lista mostra os três últimos.
 - Se a mudança atingir uma monitoria com outros alunos, um diálogo de confirmação mostra a data e os nomes antes de aplicar.
 
 ### Cartão de disciplina
@@ -466,6 +467,8 @@ O painel usa o `fill` da disciplina e é o único preenchido da tela. Traz o nú
 - Lista única por módulo, com campo de criação sempre visível no topo.
 - A linha inteira marca o afazer. Concluído fica riscado e em `color.text-soft`, e o prazo vencido perde o tom de perigo.
 - O cabeçalho da tela diz a qual módulo a lista pertence.
+- Prazo vencido usa tom de perigo e a palavra "Atrasado". O prazo de hoje usa tom de aviso.
+- Notas livres e materiais da monitoria seguem as mesmas regras de separação, e o material usa a mesma linha marcável do afazer.
 
 ### Aviso temporário
 

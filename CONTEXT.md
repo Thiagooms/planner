@@ -90,7 +90,7 @@ _Avoid_: "diário de notas", "lançamento". A nota oficial é responsabilidade d
 - A secretária da escola marca, remarca e cancela cada **Monitoria**; o usuário reproduz isso no planner.
 - Uma **Monitoria** ocupa um horário da **Janela de Atendimento**.
 - Um **Bloqueio** impede monitorias em parte da **Janela de Atendimento**.
-- Uma **Monitoria** trabalha um único conteúdo, igual para todos os participantes.
+- Uma **Monitoria** trabalha um único conteúdo, igual para todos os participantes. Enquanto o professor não o define, ela mostra o próximo conteúdo do **Plano do Aluno** de cada um.
 - Uma **Monitoria** tem no máximo um **Registro da Monitoria**.
 - Uma **Monitoria** avulsa pode existir sem vínculo com o histórico de um **Aluno**.
 - Um **Plano do Aluno** pertence a um único **Aluno**; empurrar seus conteúdos não altera a agenda nem o plano de outros.

@@ -73,7 +73,7 @@ Prioridades:
 | PRO-04 | Repetir monitoria a cada semana ou a cada duas semanas | P1 | Decidido |
 | PRO-05 | Remarcar ou cancelar uma ocorrência sem alterar as demais, ou encerrar a recorrência a partir de uma data | P1 | Decidido; encerramento proposto |
 | PRO-06 | Bloquear dia ou horário por feriado ou ajuste | P1 | Decidido |
-| PRO-07 | Exibir Hoje com as monitorias do dia, alunos e conteúdo. Os materiais aparecem quando o PRO-19 for entregue | P1 | Decidido |
+| PRO-07 | Exibir Hoje com as monitorias do dia, alunos, conteúdo e materiais | P1 | Decidido |
 | PRO-08 | Exibir a Semana conforme a janela de atendimento, com horários livres, ocupados e bloqueados | P1 | Decidido |
 | PRO-09 | Exibir Amanhã com os materiais a preparar | P2 | Decidido |
 | PRO-10 | Exibir o Mês com as monitorias e os bloqueios | P4 | Proposto |
@@ -159,7 +159,17 @@ Prioridades:
 
 **RN-24. Desfazer cancelamento.** Uma monitoria cancelada volta a prevista com o mesmo conteúdo, desde que o horário continue livre e sem bloqueio.
 
-As regras RN-03 a RN-05, RN-08, RN-10, RN-11 e RN-15 a RN-24 são propostas.
+**RN-25. Baixa no plano.** Registrar a monitoria como realizada conclui o conteúdo do plano de cada aluno presente, salvo se o professor desmarcar a opção no registro. Falta não conclui nada. Remover o registro devolve o conteúdo ao começo da fila.
+
+**RN-26. Conteúdo próprio da monitoria.** Um conteúdo escrito na monitoria vale só naquela data e substitui o plano. O conteúdo do plano passa para a monitoria seguinte.
+
+**RN-27. Conteúdo previsto da monitoria compartilhada.** Sem conteúdo próprio, a monitoria mostra o próximo conteúdo do plano de cada participante. Para trabalhar um só com todos, o professor escreve o conteúdo da monitoria.
+
+**RN-28. Espaço livre.** O espaço aberto ao empurrar pertence à monitoria, acompanha uma remarcação e pode ser desfeito enquanto ela não for registrada.
+
+**RN-29. Texto livre no Profissional.** Afazeres e notas livres não têm ligação com aluno. A tela orienta a não escrever nomes ali, pelo mesmo motivo da RN-15.
+
+As regras RN-03 a RN-05, RN-08, RN-10, RN-11 e RN-15 a RN-29 são propostas.
 
 ## 5. Requisitos não funcionais
 
@@ -293,8 +303,11 @@ erDiagram
 - A monitoria avulsa sem histórico não tem `SessionParticipant`; ela usa a descrição (RN-15).
 - As ocorrências de uma `TutoringSeries` são calculadas na leitura. Só vira linha em `TutoringSession` a ocorrência alterada ou cancelada, com a data original guardada para não se repetir.
 - Toda gravação que muda a agenda trava o usuário durante a transação, o que impede duas monitorias no mesmo horário.
-- `PlanTopic` guarda posição, não data (RN-05).
-- Afazeres e notas livres são as tabelas `todos` e `notes` de cada schema.
+- `PlanTopic` guarda posição, não data (RN-05). A data é calculada na leitura, sobre as monitorias previstas dos próximos 365 dias.
+- O espaço livre da RN-28 fica em `SessionParticipant`, porque vale para um aluno em uma monitoria.
+- Um conteúdo concluído aponta para o `SessionRecord` que deu a baixa (RN-25).
+- `SessionMaterial` pertence à monitoria. Anotar material em uma ocorrência da recorrência grava essa ocorrência.
+- Afazeres e notas livres são as tabelas `todos` e `notes` de cada schema. O código é um só, em `src/modules/notebook`, e recebe a tabela do módulo.
 
 ## 8. Pendências
 
