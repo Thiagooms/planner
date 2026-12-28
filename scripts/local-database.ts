@@ -7,10 +7,7 @@ type LocalDatabaseOptions = { directory: string; port: number; persistent: boole
 
 const CREDENTIALS = { user: "planner", password: "planner" };
 const DATABASE_NAME = "planner";
-const LOCAL_HOSTS = ["localhost", "127.0.0.1"];
 const LOCAL_DIRECTORY = path.resolve(__dirname, "../.data/postgres");
-
-export const isLocalDatabase = (url: URL) => LOCAL_HOSTS.includes(url.hostname);
 
 export async function ensureLocalDatabase(url: URL) {
   const port = Number(url.port || 5432);

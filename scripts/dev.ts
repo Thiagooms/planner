@@ -1,9 +1,10 @@
 import { spawn } from "node:child_process";
 import path from "node:path";
 import { createDatabase } from "@/db/client";
+import { isLocalDatabase } from "@/db/connection";
 import { readEnv } from "@/config/env";
 import { createUser } from "@/modules/identity/create-user";
-import { ensureLocalDatabase, isLocalDatabase } from "./local-database";
+import { ensureLocalDatabase } from "./local-database";
 import { loadLocalEnv } from "./local-env";
 import { migrateDatabase } from "./migrate-database";
 
