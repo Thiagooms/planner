@@ -108,7 +108,7 @@ Prioridades:
 
 **RN-02. A secretária decide a agenda.** O planner não sugere nem escolhe horário de reposição. Ele registra o que já foi combinado.
 
-**RN-03. Bloqueio.** Não se cria monitoria em horário bloqueado, e as recorrências pulam o bloqueio. Se já houver monitoria no período, o sistema mostra quais são e pede confirmação antes de cancelá-las.
+**RN-03. Bloqueio.** Não se cria monitoria em horário bloqueado, e as recorrências pulam o bloqueio. Se já houver monitoria no período, o sistema mostra quais são e pede confirmação antes de cancelá-las. Remover o bloqueio não traz de volta o que foi cancelado.
 
 **RN-04. Recorrência quinzenal.** Um bloqueio não muda a alternância das semanas. Exemplo: apoio nos dias 3, 17 e 31; com o dia 17 bloqueado, o próximo continua sendo o dia 31.
 
@@ -139,7 +139,15 @@ Prioridades:
 
 **RN-14. Módulos não se referenciam.** Um dado do Profissional nunca aponta para um dado do Acadêmico, nem o contrário. Os dois apontam apenas para o usuário. Afazeres e notas livres existem separadamente em cada módulo e não são movidos de um para o outro.
 
-As regras RN-03 a RN-05, RN-08, RN-10 e RN-11 são propostas.
+**RN-15. Monitoria avulsa sem aluno.** Guarda uma descrição no lugar do aluno. A tela orienta a não escrever nomes ali, porque excluir um aluno não alcança texto livre.
+
+**RN-16. Mudança da janela.** Alterar a janela de atendimento não cancela nem esconde monitorias já marcadas fora dela.
+
+**RN-17. Encerrar recorrência.** A partir da data escolhida, as ocorrências deixam de existir. As que já tinham sido editadas aparecem como canceladas, com o conteúdo preservado.
+
+**RN-18. Excluir aluno.** Monitorias e recorrências só dele são apagadas. Nas compartilhadas, sai apenas o aluno.
+
+As regras RN-03 a RN-05, RN-08, RN-10, RN-11 e RN-15 a RN-18 são propostas.
 
 ## 5. Requisitos não funcionais
 
@@ -231,8 +239,10 @@ erDiagram
     USER ||--o{ TUTORING_SERIES : schedules
     USER ||--o{ TUTORING_SESSION : conducts
     TUTORING_SERIES |o--o{ TUTORING_SESSION : generates
+    TUTORING_SERIES ||--|{ SERIES_PARTICIPANT : includes
+    STUDENT ||--o{ SERIES_PARTICIPANT : attends
     TUTORING_SESSION ||--o{ SESSION_PARTICIPANT : includes
-    STUDENT |o--o{ SESSION_PARTICIPANT : attends
+    STUDENT ||--o{ SESSION_PARTICIPANT : attends
     TUTORING_SESSION ||--o| SESSION_RECORD : documents
     SESSION_RECORD ||--o{ GRADED_ACTIVITY : contains
     TUTORING_SESSION ||--o{ SESSION_MATERIAL : needs
@@ -266,7 +276,9 @@ erDiagram
 | Avaliação | `Assessment` | `academic` |
 | Bloco de Estudo | `StudyBlock` | `academic` |
 
-- `SessionParticipant` pode não apontar para um `Student`: é o caso da monitoria avulsa sem histórico.
+- A monitoria avulsa sem histórico não tem `SessionParticipant`; ela usa a descrição (RN-15).
+- As ocorrências de uma `TutoringSeries` são calculadas na leitura. Só vira linha em `TutoringSession` a ocorrência alterada ou cancelada, com a data original guardada para não se repetir.
+- Toda gravação que muda a agenda trava o usuário durante a transação, o que impede duas monitorias no mesmo horário.
 - `PlanTopic` guarda posição, não data (RN-05).
 - Afazeres e notas livres são as tabelas `todos` e `notes` de cada schema.
 
