@@ -15,6 +15,7 @@ import {
   uuid,
 } from "drizzle-orm/pg-core";
 import { users } from "@/modules/identity/schema";
+import { defineNotes, defineTodos } from "@/modules/notebook/tables";
 
 export const professionalSchema = pgSchema("professional");
 
@@ -182,6 +183,7 @@ export const sessionParticipants = professionalSchema.table(
     studentId: uuid("student_id").notNull(),
     userId: userId(),
     absent: boolean("absent").notNull().default(false),
+    skipsPlan: boolean("skips_plan").notNull().default(false),
   },
   (table) => [
     primaryKey({ columns: [table.sessionId, table.studentId] }),
@@ -250,3 +252,72 @@ export const gradedActivities = professionalSchema.table(
     }).onDelete("cascade"),
   ],
 );
+
+export const sessionMaterials = professionalSchema.table(
+  "session_materials",
+  {
+    id: id(),
+    userId: userId(),
+    sessionId: uuid("session_id").notNull(),
+    label: text("label").notNull(),
+    url: text("url"),
+    isReady: boolean("is_ready").notNull().default(false),
+    createdAt: createdAt(),
+  },
+  (table) => [
+    index("session_materials_session_idx").on(table.sessionId),
+    check("session_materials_url_check", sql`${table.url} ~* '^https?://'`),
+    foreignKey({
+      name: "session_materials_session_fk",
+      columns: [table.sessionId, table.userId],
+      foreignColumns: [tutoringSessions.id, tutoringSessions.userId],
+    }).onDelete("cascade"),
+  ],
+);
+
+export const studentPlans = professionalSchema.table(
+  "student_plans",
+  {
+    studentId: uuid("student_id").primaryKey(),
+    userId: userId(),
+    startedOn: date("started_on", { mode: "string" }).notNull(),
+  },
+  (table) => [
+    unique("student_plans_student_user_key").on(table.studentId, table.userId),
+    foreignKey({
+      name: "student_plans_student_fk",
+      columns: [table.studentId, table.userId],
+      foreignColumns: [students.id, students.userId],
+    }).onDelete("cascade"),
+  ],
+);
+
+export const planTopics = professionalSchema.table(
+  "plan_topics",
+  {
+    id: id(),
+    userId: userId(),
+    studentId: uuid("student_id").notNull(),
+    position: smallint("position").notNull(),
+    title: text("title").notNull(),
+    completedSessionId: uuid("completed_session_id"),
+    createdAt: createdAt(),
+  },
+  (table) => [
+    index("plan_topics_student_idx").on(table.studentId, table.position),
+    unique("plan_topics_completed_key").on(table.completedSessionId, table.studentId),
+    foreignKey({
+      name: "plan_topics_plan_fk",
+      columns: [table.studentId, table.userId],
+      foreignColumns: [studentPlans.studentId, studentPlans.userId],
+    }).onDelete("cascade"),
+    foreignKey({
+      name: "plan_topics_record_fk",
+      columns: [table.completedSessionId, table.userId],
+      foreignColumns: [sessionRecords.sessionId, sessionRecords.userId],
+    }),
+  ],
+);
+
+export const todos = defineTodos(professionalSchema);
+export const notes = defineNotes(professionalSchema);
