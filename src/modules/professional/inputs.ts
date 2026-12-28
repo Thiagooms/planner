@@ -44,12 +44,18 @@ export const availabilityInput = z
   .min(1)
   .refine((windows) => new Set(windows.map(({ weekday }) => weekday)).size === windows.length, "Dia da semana repetido.");
 
+const blockPeriodFields = {
+  date: isoDate,
+  startHour: hour.default(0),
+  endHour: endHour.default(24),
+  reason: optionalText(120),
+};
+
+export const blockPeriodInput = z.strictObject(blockPeriodFields).refine(hasValidHours, INVALID_HOURS);
+
 export const blockInput = z
   .strictObject({
-    date: isoDate,
-    startHour: hour.default(0),
-    endHour: endHour.default(24),
-    reason: optionalText(120),
+    ...blockPeriodFields,
     confirmedRefs: z.array(sessionRefInput).max(24).default([]),
   })
   .refine(hasValidHours, INVALID_HOURS);
@@ -92,8 +98,12 @@ const topicTitle = z.string().trim().min(1).max(120);
 
 export const topicsInput = z.strictObject({ titles: z.array(topicTitle).min(1).max(60) });
 
+const topicPosition = z.int().min(1).max(100);
+
+export const topicRestoreInput = z.strictObject({ studentId: z.uuid(), title: topicTitle, position: topicPosition });
+
 export const topicChangesInput = z
-  .strictObject({ title: topicTitle, position: z.int().min(1).max(100) })
+  .strictObject({ title: topicTitle, position: topicPosition })
   .partial()
   .refine(hasChanges, NO_CHANGES);
 

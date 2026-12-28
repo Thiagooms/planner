@@ -119,6 +119,30 @@ describe("API do módulo profissional", () => {
     expect((await material.DELETE(request("DELETE"), context({ materialId }))).status).toBe(204);
   });
 
+  it("devolve bloqueio e conteúdo do plano excluídos", async () => {
+    const [studentsRoute, , , , , blocks, , , , plan, topics] = routes;
+    const [block, topic] = await Promise.all([
+      import("@/app/api/professional/blocks/[blockId]/route"),
+      import("@/app/api/professional/plan-topics/[topicId]/route"),
+    ]);
+    const read = async (response: Promise<Response>) => (await (await response).json()).data;
+    const period = { date: "2026-03-03", startHour: 16, endHour: 17, reason: null };
+    const { id: blockId } = await read(blocks.POST(request("POST", period), context({})));
+    expect((await block.DELETE(request("DELETE"), context({ blockId }))).status).toBe(204);
+    expect((await block.PUT(request("PUT", period), context({ blockId }))).status).toBe(200);
+    expect((await block.PUT(request("PUT", period), context({ blockId }))).status).toBe(409);
+
+    const { id: studentId } = await read(studentsRoute.POST(request("POST", { fullName: "Ana Fictícia" }), context({})));
+    const added = await read(topics.POST(request("POST", { titles: ["A", "B"] }), context({ studentId })));
+    const topicId = added.undated[0].id;
+    expect((await topic.DELETE(request("DELETE"), context({ topicId }))).status).toBe(204);
+    const restored = topic.PUT(request("PUT", { studentId, title: "A", position: 1 }), context({ topicId }));
+    expect((await restored).status).toBe(204);
+    expect(await read(plan.GET(request("GET"), context({ studentId })))).toMatchObject({
+      undated: [{ title: "A" }, { title: "B" }],
+    });
+  });
+
   it("cria e conclui afazer do Acadêmico", async () => {
     const [todos, todo] = routes.slice(-2) as [(typeof routes)[14], (typeof routes)[15]];
     const created = await todos.POST(request("POST", { text: "Ler", dueOn: "2026-03-03" }), context({}));
@@ -167,7 +191,23 @@ describe("API do módulo profissional", () => {
     const absenceId = await idOf(await courseAbsences.POST(request("POST", missed), context({ courseId })));
     expect((await courseAbsences.POST(request("POST", missed), context({ courseId }))).status).toBe(409);
     expect((await absence.DELETE(request("DELETE"), context({ absenceId }))).status).toBe(204);
-    expect((await assessment.DELETE(request("DELETE"), context({ assessmentId }))).status).toBe(204);
+
+    const [studyBlocks, studyBlock] = await Promise.all([
+      import("@/app/api/academic/study-blocks/route"),
+      import("@/app/api/academic/study-blocks/[studyBlockId]/route"),
+    ]);
+    const study = { courseId, assessmentId, date: "2026-04-09", startMinute: 840, endMinute: 900 };
+    const reserve = (input: object) => studyBlocks.POST(request("POST", input), context({}));
+    const studyBlockId = await idOf(await reserve(study));
+    expect((await reserve(study)).status).toBe(409);
+    expect((await reserve({ ...study, startMinute: 900 })).status).toBe(422);
+    const change = (input: object) => studyBlock.PATCH(request("PATCH", input), context({ studyBlockId }));
+    expect((await change({ endMinute: 910 })).status).toBe(200);
+    expect((await change({ endMinute: 830 })).status).toBe(422);
+
+    const deleted = await assessment.DELETE(request("DELETE"), context({ assessmentId }));
+    expect((await deleted.json()).data).toEqual({ studyBlockIds: [studyBlockId] });
+    expect((await studyBlock.DELETE(request("DELETE"), context({ studyBlockId }))).status).toBe(204);
     expect((await course.DELETE(request("DELETE"), context({ courseId }))).status).toBe(204);
     expect((await semester.DELETE(request("DELETE"), context({ semesterId }))).status).toBe(204);
   });

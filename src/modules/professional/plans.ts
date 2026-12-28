@@ -44,9 +44,7 @@ export function addTopics(
   return changeAgenda(db, userId, async (tx) => {
     await getStudent(tx, userId, studentId);
     const pending = (await loadQueue(tx, userId, studentId))?.topics ?? [];
-    if (pending.length + titles.length > MAX_PENDING_TOPICS) {
-      throw new DomainError("plan_full", `O plano aceita até ${MAX_PENDING_TOPICS} conteúdos pendentes.`);
-    }
+    assertFits(pending.length + titles.length);
     if (pending.length === 0) {
       await tx
         .insert(studentPlans)
@@ -83,6 +81,34 @@ export function deleteTopic(db: Database, userId: string, topicId: string) {
     await requirePendingTopic(tx, userId, topicId);
     await tx.delete(planTopics).where(ownTopic(userId, topicId));
   });
+}
+
+export function restoreTopic(
+  db: Database,
+  userId: string,
+  topicId: string,
+  { studentId, title, position }: { studentId: string; title: string; position: number },
+) {
+  return changeAgenda(db, userId, async (tx) => {
+    await getStudent(tx, userId, studentId);
+    const queue = await loadQueue(tx, userId, studentId);
+    if (!queue) throw topicNotFound();
+    assertFits(queue.topics.length + 1);
+    const restored = await tx
+      .insert(planTopics)
+      .values({ id: topicId, userId, studentId, title, position })
+      .onConflictDoNothing()
+      .returning({ id: planTopics.id, title: planTopics.title });
+    if (restored.length === 0) throw new DomainError("already_restored", "Esse conteúdo já está no plano.");
+    const others = queue.topics;
+    await saveOrder(tx, userId, [...others.slice(0, position - 1), ...restored, ...others.slice(position - 1)]);
+  });
+}
+
+function assertFits(total: number) {
+  if (total > MAX_PENDING_TOPICS) {
+    throw new DomainError("plan_full", `O plano aceita até ${MAX_PENDING_TOPICS} conteúdos pendentes.`);
+  }
 }
 
 export function pushTopic(

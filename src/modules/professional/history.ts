@@ -1,7 +1,7 @@
-import { and, desc, eq } from "drizzle-orm";
+import { and, asc, desc, eq } from "drizzle-orm";
 import type { Queryable } from "@/db/client";
 import { loadActivities, occurrenceRef, withoutSession } from "./occurrences";
-import { sessionParticipants, sessionRecords, tutoringSessions } from "./schema";
+import { gradedActivities, sessionParticipants, sessionRecords, students, tutoringSessions } from "./schema";
 import { getStudent } from "./students";
 
 export async function getStudentHistory(db: Queryable, userId: string, studentId: string) {
@@ -35,3 +35,22 @@ export async function getStudentHistory(db: Queryable, userId: string, studentId
   }));
   return { student, entries };
 }
+
+export function listPendingActivities(db: Queryable, userId: string) {
+  return db
+    .select({
+      id: gradedActivities.id,
+      kind: gradedActivities.kind,
+      notes: gradedActivities.notes,
+      supportScore: gradedActivities.supportScore,
+      date: tutoringSessions.date,
+      student: { id: students.id, fullName: students.fullName },
+    })
+    .from(gradedActivities)
+    .innerJoin(tutoringSessions, eq(tutoringSessions.id, gradedActivities.sessionId))
+    .innerJoin(students, eq(students.id, gradedActivities.studentId))
+    .where(and(eq(gradedActivities.userId, userId), eq(gradedActivities.status, "pending")))
+    .orderBy(asc(tutoringSessions.date), asc(tutoringSessions.hour), asc(gradedActivities.createdAt));
+}
+
+export type PendingActivity = Awaited<ReturnType<typeof listPendingActivities>>[number];

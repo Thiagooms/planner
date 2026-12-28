@@ -1,5 +1,5 @@
 import type { Database } from "@/db/client";
-import { weekdayOf, weekOf, type IsoDate } from "@/lib/calendar";
+import { monthGridOf, weekdayOf, weekOf, type IsoDate } from "@/lib/calendar";
 import { getAvailability, hoursOn, type AvailabilityWindow } from "./availability";
 import { findBlock, loadOccurrences, type BlockedPeriod } from "./occurrences";
 import type { PlannedOccurrence } from "./planned-content";
@@ -18,6 +18,8 @@ export async function getDay(db: Database, userId: string, date: IsoDate) {
 }
 
 export const getWeek = (db: Database, userId: string, date: IsoDate) => getDays(db, userId, weekOf(date));
+
+export const getMonth = (db: Database, userId: string, date: IsoDate) => getDays(db, userId, monthGridOf(date));
 
 function getDays(db: Database, userId: string, dates: IsoDate[]) {
   return db.transaction(

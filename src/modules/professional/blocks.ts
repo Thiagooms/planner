@@ -7,12 +7,15 @@ import { loadBlocks, loadOccurrences } from "./occurrences";
 import { blockedPeriods } from "./schema";
 import { cancelOccurrence } from "./sessions";
 
-export type BlockInput = {
-  date: IsoDate;
-  startHour: number;
-  endHour: number;
-  reason?: string | null;
-  confirmedRefs: string[];
+export type BlockPeriodInput = { date: IsoDate; startHour: number; endHour: number; reason?: string | null };
+export type BlockInput = BlockPeriodInput & { confirmedRefs: string[] };
+
+const blockColumns = {
+  id: blockedPeriods.id,
+  date: blockedPeriods.date,
+  startHour: blockedPeriods.startHour,
+  endHour: blockedPeriods.endHour,
+  reason: blockedPeriods.reason,
 };
 
 export const listBlocks = (db: Queryable, userId: string, from: IsoDate, to?: IsoDate) =>
@@ -21,10 +24,7 @@ export const listBlocks = (db: Queryable, userId: string, from: IsoDate, to?: Is
 export function createBlock(db: Database, userId: string, input: BlockInput) {
   return changeAgenda(db, userId, async (tx) => {
     const { confirmedRefs, ...block } = input;
-    const { occurrences } = await loadOccurrences(tx, userId, block.date, block.date);
-    const affected = occurrences.filter(
-      ({ status, hour }) => status !== "cancelled" && block.startHour <= hour && hour < block.endHour,
-    );
+    const affected = await findActiveSessions(tx, userId, block);
     if (affected.some(({ ref }) => !confirmedRefs.includes(ref))) {
       throw new DomainError("confirmation_required", "Há monitorias nesse período. Confirme o cancelamento delas.", {
         sessions: affected,
@@ -35,15 +35,28 @@ export function createBlock(db: Database, userId: string, input: BlockInput) {
     const [created] = await tx
       .insert(blockedPeriods)
       .values({ ...block, userId })
-      .returning({
-        id: blockedPeriods.id,
-        date: blockedPeriods.date,
-        startHour: blockedPeriods.startHour,
-        endHour: blockedPeriods.endHour,
-        reason: blockedPeriods.reason,
-      });
+      .returning(blockColumns);
     return created;
   });
+}
+
+export function restoreBlock(db: Database, userId: string, blockId: string, block: BlockPeriodInput) {
+  return changeAgenda(db, userId, async (tx) => {
+    const booked = (await findActiveSessions(tx, userId, block)).filter(({ sessionId }) => sessionId);
+    if (booked.length > 0) throw new DomainError("slot_taken", "Já há monitoria marcada nesse período.");
+    const [restored] = await tx
+      .insert(blockedPeriods)
+      .values({ ...block, id: blockId, userId })
+      .onConflictDoNothing()
+      .returning(blockColumns);
+    if (!restored) throw new DomainError("already_restored", "Esse bloqueio já existe.");
+    return restored;
+  });
+}
+
+async function findActiveSessions(tx: Queryable, userId: string, { date, startHour, endHour }: BlockPeriodInput) {
+  const { occurrences } = await loadOccurrences(tx, userId, date, date);
+  return occurrences.filter(({ status, hour }) => status !== "cancelled" && startHour <= hour && hour < endHour);
 }
 
 export function deleteBlock(db: Database, userId: string, blockId: string) {
