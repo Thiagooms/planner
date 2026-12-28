@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { ViewTitle } from "@/components/view-title";
+import { WeekNav } from "@/components/week-nav";
 import { db } from "@/db";
-import { addDays, clockInSaoPaulo, isIsoDate } from "@/lib/calendar";
+import { clockInSaoPaulo, isIsoDate } from "@/lib/calendar";
 import { formatWeekTitle } from "@/lib/date-format";
 import { requireUser } from "@/modules/identity/session";
 import { getWeek } from "@/modules/professional/agenda";
@@ -40,19 +40,7 @@ export default async function WeekPage({ searchParams }: PageProps<"/professiona
             {count(total("blocked"), "bloqueado", "bloqueados")}.
           </p>
         </div>
-        <nav className="flex flex-wrap gap-2" aria-label="Trocar de semana">
-          <Link className="button button-secondary button-compact" href={`/professional/week?date=${addDays(monday, -7)}`}>
-            Semana anterior
-          </Link>
-          {!isCurrentWeek && (
-            <Link className="button button-secondary button-compact" href="/professional/week">
-              Semana atual
-            </Link>
-          )}
-          <Link className="button button-secondary button-compact" href={`/professional/week?date=${addDays(monday, 7)}`}>
-            Próxima semana
-          </Link>
-        </nav>
+        <WeekNav path="/professional/week" monday={monday} isCurrentWeek={isCurrentWeek} />
       </header>
       <WeekGrid days={days} today={today} />
       {cancelled.length > 0 && (

@@ -28,3 +28,26 @@ export function formatWeekTitle(from: IsoDate, to: IsoDate) {
   const isSameMonth = from.slice(0, 7) === to.slice(0, 7);
   return `Semana de ${isSameMonth ? dayOfMonth(from) : longDate(from)} a ${longDate(to)}`;
 }
+
+export const WEEKDAYS = [
+  { weekday: 1, label: "Segunda" },
+  { weekday: 2, label: "Terça" },
+  { weekday: 3, label: "Quarta" },
+  { weekday: 4, label: "Quinta" },
+  { weekday: 5, label: "Sexta" },
+  { weekday: 6, label: "Sábado" },
+  { weekday: 0, label: "Domingo" },
+];
+
+export function formatTime(minuteOfDay: number) {
+  const minutes = minuteOfDay % 60;
+  return `${Math.floor(minuteOfDay / 60)}h${minutes ? String(minutes).padStart(2, "0") : ""}`;
+}
+
+export const toTimeValue = (minuteOfDay: number) =>
+  [Math.floor(minuteOfDay / 60), minuteOfDay % 60].map((part) => String(part).padStart(2, "0")).join(":");
+
+export function parseTimeValue(value: string) {
+  const [hours, minutes] = value.split(":").map(Number);
+  return value ? hours * 60 + minutes : null;
+}

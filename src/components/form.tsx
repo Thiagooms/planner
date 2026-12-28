@@ -91,6 +91,28 @@ export function SelectField({ label, groupLabel, options, value, onChange }: Sel
   );
 }
 
+type SelectInputProps = {
+  label: string;
+  options: { value: string; label: string }[];
+  value: string;
+  onChange: (value: string) => void;
+};
+
+export function SelectInput({ label, options, value, onChange }: SelectInputProps) {
+  const id = useId();
+  return (
+    <FieldFrame id={id} label={label}>
+      <select className="field-control" id={id} value={value} onChange={(event) => onChange(event.target.value)}>
+        {options.map((option) => (
+          <option key={option.value} value={option.value}>
+            {option.label}
+          </option>
+        ))}
+      </select>
+    </FieldFrame>
+  );
+}
+
 type Choice<Value> = { value: Value; label: string; disabled?: boolean };
 type ChoiceGroupProps<Value> = {
   legend: string;

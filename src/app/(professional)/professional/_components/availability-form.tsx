@@ -6,19 +6,10 @@ import { CheckField, FormError, SelectField, SubmitButton } from "@/components/f
 import { useToast } from "@/components/toast";
 import { useSubmit } from "@/components/use-submit";
 import { callApi } from "@/lib/api-client";
+import { WEEKDAYS } from "@/lib/date-format";
 import type { AvailabilityWindow } from "@/modules/professional/availability";
 
 type DayDraft = AvailabilityWindow & { isOpen: boolean };
-
-const WEEKDAYS = [
-  { weekday: 1, label: "Segunda" },
-  { weekday: 2, label: "Terça" },
-  { weekday: 3, label: "Quarta" },
-  { weekday: 4, label: "Quinta" },
-  { weekday: 5, label: "Sexta" },
-  { weekday: 6, label: "Sábado" },
-  { weekday: 0, label: "Domingo" },
-];
 
 const hourOptions = (from: number, to: number) =>
   Array.from({ length: to - from + 1 }, (_, offset) => ({ value: from + offset, label: `${from + offset}h` }));

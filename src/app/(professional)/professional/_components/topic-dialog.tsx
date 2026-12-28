@@ -3,7 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
 import { Dialog } from "@/components/dialog";
-import { FormError, SubmitButton, TextField } from "@/components/form";
+import { FormError, SelectInput, SubmitButton, TextField } from "@/components/form";
 import { useToast } from "@/components/toast";
 import { useSubmit } from "@/components/use-submit";
 import { focusViewTitle } from "@/components/view-title";
@@ -52,20 +52,15 @@ export function TopicDialog({ topic, onClose }: { topic: EditedTopic; onClose: (
             onChange={(event) => setTitle(event.target.value)}
           />
           {topic.total > 1 && (
-            <label className="field">
-              <span className="field-label">Posição na sequência</span>
-              <select
-                className="field-control"
-                value={position}
-                onChange={(event) => setPosition(Number(event.target.value))}
-              >
-                {Array.from({ length: topic.total }, (_, index) => (
-                  <option key={index} value={index + 1}>
-                    {index + 1}º de {topic.total}
-                  </option>
-                ))}
-              </select>
-            </label>
+            <SelectInput
+              label="Posição na sequência"
+              options={Array.from({ length: topic.total }, (_, index) => ({
+                value: String(index + 1),
+                label: `${index + 1}º de ${topic.total}`,
+              }))}
+              value={String(position)}
+              onChange={(value) => setPosition(Number(value))}
+            />
           )}
           {error && <FormError>{error}</FormError>}
           <div className="form-actions">
