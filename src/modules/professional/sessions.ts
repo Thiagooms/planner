@@ -1,4 +1,4 @@
-import { and, eq } from "drizzle-orm";
+import { and, eq, notInArray } from "drizzle-orm";
 import type { Database, Queryable } from "@/db/client";
 import type { IsoDate } from "@/lib/calendar";
 import { DomainError } from "@/lib/domain-error";
@@ -50,7 +50,7 @@ export function updateSession(db: Database, userId: string, ref: string, changes
 
     const sessionId = await saveOccurrence(tx, userId, current);
     await tx.update(tutoringSessions).set(next).where(ownSession(userId, sessionId));
-    await replaceParticipants(tx, userId, sessionId, studentIds);
+    if (changes.studentIds) await replaceParticipants(tx, userId, sessionId, studentIds);
     return requireOccurrence(tx, userId, ref);
   });
 }
@@ -102,9 +102,18 @@ export async function saveOccurrence(tx: Queryable, userId: string, occurrence: 
 async function replaceParticipants(tx: Queryable, userId: string, sessionId: string, studentIds: string[]) {
   await tx
     .delete(sessionParticipants)
-    .where(and(eq(sessionParticipants.userId, userId), eq(sessionParticipants.sessionId, sessionId)));
+    .where(
+      and(
+        eq(sessionParticipants.userId, userId),
+        eq(sessionParticipants.sessionId, sessionId),
+        notInArray(sessionParticipants.studentId, studentIds),
+      ),
+    );
   if (studentIds.length === 0) return;
-  await tx.insert(sessionParticipants).values(studentIds.map((studentId) => ({ sessionId, studentId, userId })));
+  await tx
+    .insert(sessionParticipants)
+    .values(studentIds.map((studentId) => ({ sessionId, studentId, userId })))
+    .onConflictDoNothing();
 }
 
 const ownSession = (userId: string, sessionId: string) =>

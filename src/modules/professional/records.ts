@@ -4,6 +4,9 @@ import { todayInSaoPaulo } from "@/lib/calendar";
 import { DomainError } from "@/lib/domain-error";
 import { changeAgenda } from "./agenda-lock";
 import type { GradedActivity, Occurrence, SessionRecord } from "./occurrences";
+import { plannedContent, type PlannedOccurrence } from "./planned-content";
+import { withPlannedTopics } from "./planned-topics";
+import { completeTopics, includeInPlan, reopenTopics } from "./plans";
 import { gradedActivities, sessionParticipants, sessionRecords } from "./schema";
 import { requireOccurrence, saveOccurrence } from "./sessions";
 
@@ -12,6 +15,7 @@ export type RecordInput = {
   workedContent?: string | null;
   notes?: string | null;
   absentStudentIds: string[];
+  completesPlan?: boolean;
   activities: Omit<GradedActivity, "id">[];
 };
 
@@ -31,12 +35,14 @@ export function saveRecord(
     assertParticipants(occurrence, input.activities.map(({ studentId }) => studentId));
 
     const sessionId = await saveOccurrence(tx, userId, occurrence);
+    const previousTopics = await reopenTopics(tx, userId, sessionId);
     await clearRecord(tx, userId, sessionId);
+    const [planned] = await withPlannedTopics(tx, userId, [await requireOccurrence(tx, userId, ref)]);
     await tx.insert(sessionRecords).values({
       sessionId,
       userId,
       outcome: input.outcome,
-      workedContent: input.outcome === "missed" ? null : resolveContent(occurrence, input),
+      workedContent: input.outcome === "missed" ? null : resolveContent(planned, input),
       notes: input.notes,
     });
     await tx
@@ -46,14 +52,25 @@ export function saveRecord(
     if (input.activities.length > 0) {
       await tx.insert(gradedActivities).values(input.activities.map((item) => ({ ...item, sessionId, userId })));
     }
+    if (input.outcome === "completed" && input.completesPlan !== false) {
+      const attending = occurrence.students.filter(({ id }) => !absentStudentIds.includes(id));
+      const topicIds = attending.flatMap(({ id }) => {
+        const isOwn = ({ studentId }: { studentId: string }) => studentId === id;
+        const topic = previousTopics.find(isOwn) ?? planned.planned.find(isOwn);
+        return topic ? [topic.id] : [];
+      });
+      await completeTopics(tx, userId, sessionId, topicIds);
+    }
     return requireOccurrence(tx, userId, ref);
   });
 }
 
 export function deleteRecord(db: Database, userId: string, ref: string) {
   return changeAgenda(db, userId, async (tx) => {
-    const { sessionId, record } = await requireOccurrence(tx, userId, ref);
+    const { sessionId, record, date } = await requireOccurrence(tx, userId, ref);
     if (!sessionId || !record) throw new DomainError("not_found", "Essa monitoria não tem registro.");
+    const reopened = await reopenTopics(tx, userId, sessionId);
+    await includeInPlan(tx, userId, reopened.map(({ studentId }) => studentId), date);
     await clearRecord(tx, userId, sessionId);
   });
 }
@@ -90,8 +107,8 @@ async function clearRecord(tx: Queryable, userId: string, sessionId: string) {
 const ownParticipants = (userId: string, sessionId: string) =>
   and(eq(sessionParticipants.userId, userId), eq(sessionParticipants.sessionId, sessionId));
 
-const resolveContent = (occurrence: Occurrence, { workedContent }: RecordInput) =>
-  workedContent === undefined ? occurrence.content : workedContent;
+const resolveContent = (occurrence: PlannedOccurrence, { workedContent }: RecordInput) =>
+  workedContent === undefined ? plannedContent(occurrence) : workedContent;
 
 function assertCanRecord({ status, date }: Occurrence, today: string) {
   if (status === "cancelled") {

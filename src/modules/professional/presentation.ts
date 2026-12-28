@@ -1,5 +1,6 @@
 import type { IconName } from "@/components/icon";
 import type { GradedActivity, Occurrence, SessionKind } from "./occurrences";
+import { plannedContent, type PlannedOccurrence } from "./planned-content";
 
 export type SessionState = "planned" | "done" | "absent" | "cancelled";
 
@@ -49,8 +50,8 @@ export function kindDescription({ kind, intervalWeeks }: Pick<Occurrence, "kind"
   return `${label}, ${intervalWeeks === 1 ? "toda semana" : "a cada duas semanas"}`;
 }
 
-export const sessionTopic = ({ record, content }: Pick<Occurrence, "record" | "content">) =>
-  record?.workedContent ?? content ?? "Sem conteúdo";
+export const sessionTopic = (session: Pick<PlannedOccurrence, "record" | "content" | "planned">) =>
+  session.record?.workedContent ?? plannedContent(session) ?? "Sem conteúdo";
 
 export const toOptions = <Value extends string>(labels: Record<Value, string>) =>
   (Object.keys(labels) as Value[]).map((value) => ({ value, label: labels[value] }));

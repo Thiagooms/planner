@@ -8,7 +8,9 @@ export type DomainErrorCode =
   | "session_in_future"
   | "invalid_attendance"
   | "participant_required"
-  | "confirmation_required";
+  | "confirmation_required"
+  | "plan_full"
+  | "nothing_to_push";
 
 export class DomainError extends Error {
   constructor(

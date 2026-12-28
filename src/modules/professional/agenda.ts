@@ -1,14 +1,16 @@
 import type { Database } from "@/db/client";
 import { weekdayOf, weekOf, type IsoDate } from "@/lib/calendar";
 import { getAvailability, hoursOn, type AvailabilityWindow } from "./availability";
-import { findBlock, loadOccurrences, type BlockedPeriod, type Occurrence } from "./occurrences";
+import { findBlock, loadOccurrences, type BlockedPeriod } from "./occurrences";
+import type { PlannedOccurrence } from "./planned-content";
+import { withPlannedTopics } from "./planned-topics";
 
 export type Slot =
   | { hour: number; status: "free" }
   | { hour: number; status: "blocked"; reason: string | null }
-  | { hour: number; status: "busy"; session: Occurrence };
+  | { hour: number; status: "busy"; session: PlannedOccurrence };
 
-export type AgendaDay = { date: IsoDate; weekday: number; slots: Slot[]; cancelled: Occurrence[] };
+export type AgendaDay = { date: IsoDate; weekday: number; slots: Slot[]; cancelled: PlannedOccurrence[] };
 
 export async function getDay(db: Database, userId: string, date: IsoDate) {
   const [day] = await getDays(db, userId, [date]);
@@ -22,7 +24,8 @@ function getDays(db: Database, userId: string, dates: IsoDate[]) {
     async (tx) => {
       const windows = await getAvailability(tx, userId);
       const { blocks, occurrences } = await loadOccurrences(tx, userId, dates[0], dates[dates.length - 1]);
-      return dates.map((date) => buildDay(date, windows, blocks, occurrences));
+      const planned = await withPlannedTopics(tx, userId, occurrences);
+      return dates.map((date) => buildDay(date, windows, blocks, planned));
     },
     { isolationLevel: "repeatable read", accessMode: "read only" },
   );
@@ -32,7 +35,7 @@ export function buildDay(
   date: IsoDate,
   windows: AvailabilityWindow[],
   blocks: BlockedPeriod[],
-  occurrences: Occurrence[],
+  occurrences: PlannedOccurrence[],
 ): AgendaDay {
   const ofDay = occurrences.filter((occurrence) => occurrence.date === date);
   const active = ofDay.filter(({ status }) => status !== "cancelled");

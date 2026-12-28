@@ -2,7 +2,15 @@ import { and, asc, eq, inArray, isNotNull, isNull, notExists } from "drizzle-orm
 import type { Database, Queryable } from "@/db/client";
 import { DomainError } from "@/lib/domain-error";
 import { changeAgenda } from "./agenda-lock";
-import { seriesParticipants, sessionParticipants, sessionRecords, students, tutoringSeries, tutoringSessions } from "./schema";
+import {
+  seriesParticipants,
+  sessionMaterials,
+  sessionParticipants,
+  sessionRecords,
+  students,
+  tutoringSeries,
+  tutoringSessions,
+} from "./schema";
 
 export type StudentInput = { fullName: string; englishLevel?: string | null; originClass?: string | null };
 
@@ -89,5 +97,7 @@ async function removeSessionsWithoutParticipants(tx: Queryable, sessionIds: stri
     .set({ status: "cancelled", content: null, description: null })
     .where(and(emptied, isNotNull(tutoringSessions.seriesId)))
     .returning({ id: tutoringSessions.id });
-  await tx.delete(sessionRecords).where(inArray(sessionRecords.sessionId, cancelled.map(({ id }) => id)));
+  const cancelledIds = cancelled.map(({ id }) => id);
+  await tx.delete(sessionRecords).where(inArray(sessionRecords.sessionId, cancelledIds));
+  await tx.delete(sessionMaterials).where(inArray(sessionMaterials.sessionId, cancelledIds));
 }

@@ -1,5 +1,6 @@
 import { afterAll, beforeAll, beforeEach, describe, expect, inject, it, vi } from "vitest";
 import { createDatabase, type Database } from "@/db/client";
+import { addDays, todayInSaoPaulo, weekdayOf } from "@/lib/calendar";
 import { createTeacher } from "./support/professional";
 
 const state = vi.hoisted(() => ({ db: undefined as unknown, user: null as { id: string; name: string } | null }));
@@ -21,7 +22,16 @@ const load = () =>
     import("@/app/api/professional/sessions/[ref]/record/route"),
     import("@/app/api/professional/graded-activities/[activityId]/route"),
     import("@/app/api/professional/students/[studentId]/history/route"),
+    import("@/app/api/professional/students/[studentId]/plan/route"),
+    import("@/app/api/professional/students/[studentId]/plan/topics/route"),
+    import("@/app/api/professional/students/[studentId]/plan/gaps/[ref]/route"),
+    import("@/app/api/professional/sessions/[ref]/materials/route"),
+    import("@/app/api/professional/materials/[materialId]/route"),
+    import("@/app/api/academic/todos/route"),
+    import("@/app/api/academic/todos/[todoId]/route"),
   ]);
+
+const daysUntilTuesday = () => ((9 - weekdayOf(todayInSaoPaulo())) % 7) + 7;
 
 const db: Database = createDatabase(inject("databaseUrl"));
 let routes: Awaited<ReturnType<typeof load>>;
@@ -81,6 +91,41 @@ describe("API do módulo profissional", () => {
       { ref, workedContent: "Past simple", activities: [{ status: "delivered", supportScore: "8" }] },
     ]);
     expect((await record.DELETE(request("DELETE"), context({ ref }))).status).toBe(204);
+  });
+
+  it("monta o plano, empurra e anexa materiais", async () => {
+    const [studentsRoute, , sessions, , , , , , , plan, topics, gap, materials, material] = routes;
+    const read = async (response: Promise<Response>) => (await (await response).json()).data;
+    const { id: studentId } = await read(studentsRoute.POST(request("POST", { fullName: "Ana Fictícia" }), context({})));
+    const body = { date: addDays(todayInSaoPaulo(), daysUntilTuesday()), hour: 16, kind: "makeup", studentIds: [studentId] };
+    const { ref } = await read(sessions.POST(request("POST", body), context({})));
+
+    expect((await topics.POST(request("POST", { titles: ["A", " "] }), context({ studentId }))).status).toBe(422);
+    expect((await topics.POST(request("POST", { titles: ["A"] }), context({ studentId }))).status).toBe(201);
+    expect((await gap.PUT(request("PUT", {}), context({ studentId, ref }))).status).toBe(204);
+    expect(await read(plan.GET(request("GET"), context({ studentId })))).toMatchObject({
+      slots: [{ status: "skipped" }],
+      undated: [{ title: "A" }],
+    });
+    expect((await gap.DELETE(request("DELETE"), context({ studentId, ref }))).status).toBe(204);
+
+    const attach = (input: object) => materials.POST(request("POST", input), context({ ref }));
+    for (const url of ["javascript:alert(1)", "ftp://example.com", "example.com", "data:text/html,x"]) {
+      expect((await attach({ label: "Link", url })).status).toBe(422);
+    }
+    const { id: materialId } = await read(attach({ label: "Texto", url: "https://example.com/a?b=1" }));
+    const changed = material.PATCH(request("PATCH", { isReady: true }), context({ materialId }));
+    expect(await read(changed)).toMatchObject({ isReady: true, url: "https://example.com/a?b=1" });
+    expect((await material.DELETE(request("DELETE"), context({ materialId }))).status).toBe(204);
+  });
+
+  it("cria e conclui afazer do Acadêmico", async () => {
+    const [todos, todo] = routes.slice(-2) as [(typeof routes)[14], (typeof routes)[15]];
+    const created = await todos.POST(request("POST", { text: "Ler", dueOn: "2026-03-03" }), context({}));
+    expect(created.status).toBe(201);
+    const { id: todoId } = (await created.json()).data;
+    expect((await todo.PATCH(request("PATCH", { isDone: true }), context({ todoId }))).status).toBe(200);
+    expect((await todo.DELETE(request("DELETE"), context({ todoId }))).status).toBe(204);
   });
 
   it("responde 401 sem sessão", async () => {
