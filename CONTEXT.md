@@ -54,6 +54,12 @@ _Avoid_: "bloqueio", que pertence ao Módulo Profissional.
 
 _Avoid_: "matéria", termo da demo de referência para o que o professor leciona.
 
+### Falta
+
+**Definition:** Ausência do usuário em uma ou mais aulas de uma disciplina no mesmo dia, contada em número de aulas.
+
+_Avoid_: usar "falta" sem contexto para a ausência de aluno em monitoria; essa é a presença no Registro da Monitoria.
+
 ### Janela de Atendimento
 
 **Definition:** Dias e horas em que o usuário pode receber monitorias, divididos em horários de uma hora; hoje, terça a sábado, das 16h às 20h.
@@ -107,7 +113,7 @@ _Avoid_: "período", ambíguo com um bloqueio ou com dias sem aula.
 - Uma **Monitoria** avulsa pode existir sem vínculo com o histórico de um **Aluno**.
 - Um **Plano do Aluno** pertence a um único **Aluno**; empurrar seus conteúdos não altera a agenda nem o plano de outros.
 - Um **Semestre** tem várias **Disciplinas** e vários períodos de **Dias sem Aula**, e não se cruza com outro.
-- Uma **Disciplina** tem várias **Aulas** e **Avaliações**.
+- Uma **Disciplina** tem várias **Aulas**, **Avaliações** e **Faltas**.
 - Um **Bloco de Estudo** pertence a uma **Disciplina** e pode apontar para uma **Avaliação**.
 
 ## Flagged ambiguities

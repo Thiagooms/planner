@@ -449,10 +449,10 @@ A fila tem duas colunas para mostrar a regra mais difícil do produto: as datas 
 
 Lombada com a sigla, nome, professor, sala, horários, próxima avaliação, média e faltas.
 
-- Média e faltas só aparecem quando existir o registro delas. Até lá, o cartão não reserva espaço nem mostra valor vazio.
 - A média aparece em número, com vírgula, dentro de um anel de zero a dez. Ao lado, quantas avaliações já têm nota.
+- Quando falta peso em parte das notas, o anel fica vazio e o texto pede o peso que falta.
 - Sem notas, o anel fica vazio e o texto diz "Sem média ainda". Nunca mostra zero.
-- Cada falta permitida é um quadrado: cortado quando usado, aberto quando resta. O número está escrito acima.
+- Cada falta permitida é um quadrado: cortado quando usado, aberto quando resta. O número está escrito acima. Sem limite, ou com limite acima de quarenta, os quadrados não aparecem.
 - Com duas faltas restantes ou menos, entra a etiqueta `warning`. Sem nenhuma restante, a etiqueta passa a `danger`.
 
 ### Próxima avaliação
@@ -469,6 +469,7 @@ O painel usa o `fill` da disciplina e é o único preenchido da tela. Traz o nú
 Agrupada em "Falta dar baixa", "Próximas" e "Concluídas". Cada item tem sigla, caixa de marcar, nome, disciplina, data, hora e peso.
 
 - A etiqueta mostra os dias restantes. Trabalho vencido diz "Atrasado", e prova vencida diz "Já passou", porque prova não se entrega depois.
+- Com nota, a etiqueta mostra a nota. Concluída sem nota diz isso por escrito.
 - Ao marcar, o item muda de grupo e o foco vai com ele.
 
 ### Afazeres

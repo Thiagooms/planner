@@ -129,9 +129,9 @@ Prioridades:
 
 **RN-09. Pontuação de apoio.** É anotação livre do professor. Não gera média nem equivale à nota oficial.
 
-**RN-10. Média da disciplina.** É a média ponderada das avaliações com nota. Avaliação sem nota não conta como zero. A fórmula precisa ser conferida com a faculdade.
+**RN-10. Média da disciplina.** É a média ponderada das avaliações com nota. Avaliação sem nota não conta como zero. Se nenhuma avaliação com nota tem peso, a média é simples. Se só parte delas tem peso, o sistema pede os que faltam e não mostra média. A fórmula precisa ser conferida com a faculdade.
 
-**RN-11. Limite de faltas.** É definido em cada disciplina, em número de aulas. O sistema avisa quando restarem duas faltas ou menos.
+**RN-11. Limite de faltas.** É definido em cada disciplina, em número de aulas. O sistema avisa quando restarem duas faltas ou menos. O limite é opcional; sem ele, aparece só o total de faltas.
 
 **RN-12. Módulos separados.** O sistema não avisa sobre choque entre uma monitoria e um compromisso da graduação. É consequência da separação decidida.
 
@@ -181,9 +181,13 @@ Prioridades:
 
 **RN-35. Peso.** É opcional e vai de 1% a 100%. O sistema não exige que os pesos da disciplina somem 100%.
 
-**RN-36. Excluir na graduação.** Excluir a disciplina apaga horários e avaliações. Excluir o semestre apaga também as disciplinas e os dias sem aula. As duas exclusões pedem confirmação.
+**RN-36. Excluir na graduação.** Excluir a disciplina apaga horários, avaliações, notas e faltas. Excluir o semestre apaga também as disciplinas e os dias sem aula. As duas exclusões pedem confirmação.
 
-As regras RN-03 a RN-05, RN-08, RN-10, RN-11 e RN-15 a RN-36 são propostas.
+**RN-37. Nota.** Vai de 0 a 10, com até duas casas decimais. Dar nota conclui a avaliação. Para reabrir uma avaliação com nota, é preciso apagar a nota antes.
+
+**RN-38. Registro de falta.** Cada disciplina tem um registro de falta por dia, com a quantidade de aulas perdidas, de 1 a 10. A data fica dentro do semestre e não pode ser futura. Registrar além do limite é permitido, e o sistema mostra o excesso.
+
+As regras RN-03 a RN-05, RN-08, RN-10, RN-11 e RN-15 a RN-38 são propostas.
 
 ## 5. Requisitos não funcionais
 
@@ -314,6 +318,7 @@ erDiagram
 | Dias sem Aula | `NoClassPeriod` | `academic` |
 | Disciplina | `Course` | `academic` |
 | Aula | `ClassMeeting` | `academic` |
+| Falta | `Absence` | `academic` |
 | Avaliação | `Assessment` | `academic` |
 | Bloco de Estudo | `StudyBlock` | `academic` |
 
@@ -325,6 +330,7 @@ erDiagram
 - Um conteúdo concluído aponta para o `SessionRecord` que deu a baixa (RN-25).
 - `SessionMaterial` pertence à monitoria. Anotar material em uma ocorrência da recorrência grava essa ocorrência.
 - `ClassMeeting` não é tabela: as aulas são calculadas na leitura, a partir de `ClassSchedule`, do semestre e dos dias sem aula (RN-31).
+- A média e as faltas restantes não são guardadas. São calculadas na leitura, em `src/modules/academic/grades.ts` e `presentation.ts`.
 - Os horários da graduação são guardados em minutos do dia, porque as aulas podem não começar em hora cheia.
 - Afazeres e notas livres são as tabelas `todos` e `notes` de cada schema. O código é um só, em `src/modules/notebook`, e recebe a tabela do módulo.
 
@@ -334,7 +340,7 @@ erDiagram
 | --- | --- | --- | --- |
 | P-01 | A escola permite que o professor guarde nome completo e desempenho de alunos em sistema próprio? | Professor, com a escola | Uso com dados reais |
 | P-02 | Confirmar com o professor as regras propostas da seção 4 e os itens propostos da seção 2 | Professor | Etapas 2 e 3 |
-| P-03 | Fórmula da média e regra de faltas da faculdade | Professor | Etapa 6 |
+| P-03 | Conferir com a faculdade a fórmula da média (RN-10) e a contagem de faltas (RN-11 e RN-38) | Professor | Confiar na média e no limite mostrados |
 | P-04 | Onde guardar o backup cifrado, fora do repositório público | Desenvolvimento | Uso com dados reais |
 
 ## 9. Ordem de construção
