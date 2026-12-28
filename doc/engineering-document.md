@@ -1,279 +1,294 @@
-# Documento de Engenharia: Planner para Professores
+# Documento de Engenharia: Planner
 
 ## 1. Objetivo
 
-Construir um planner digital para professores, com o mesmo conjunto de funcionalidades da [demo de referência](https://www.nykbokuniewicz.com/planner-demo). O professor planeja aulas por matéria e por dia, e o sistema deriva desse plano a agenda, a lista de cópias, as avaliações a lançar e o progresso do ano letivo.
+Construir um planner digital para um professor de inglês que dá monitorias e também cursa graduação. São dois módulos separados:
 
-O problema que o produto resolve é a replanejabilidade: quando uma aula atrasa, tudo o que vem depois precisa se mover, e refazer isso à mão em papel ou planilha é caro.
+- **Profissional**: agenda de monitorias, histórico e plano de cada aluno.
+- **Acadêmico**: disciplinas, avaliações, notas, faltas e estudos da graduação.
 
-### Como ler este documento
+O ponto de partida foi uma [demo de planner para professores](https://www.nykbokuniewicz.com/planner-demo). Ela supõe uma professora com a mesma turma o dia todo e várias matérias. A rotina real é outra: não há turma fixa, os alunos têm níveis diferentes e a secretária da escola controla a agenda. Por isso o produto aproveita ideias da demo, mas não busca paridade com ela.
 
-Cada requisito tem uma origem:
+Os termos do domínio estão definidos em [CONTEXT.md](../CONTEXT.md).
 
-- **Observado**: comportamento testado na demo.
-- **Visto na tela**: a opção ou o texto existe na interface, mas o resultado não foi testado.
-- **Proposto**: não vem da referência; é recomendação para o nosso produto.
+### Como ler as origens
 
-E uma prioridade, que também é proposta:
+- **Decidido**: definido na entrevista de escopo.
+- **Proposto**: recomendação de engenharia ainda não confirmada.
 
-- **P1**: primeira versão utilizável.
-- **P2**: completa a paridade com a referência.
-- **P3**: depende de decisão de produto ou de integração externa.
+Prioridades:
 
-## 2. Diagnóstico da referência
+- **P1**: primeira versão, com login, agenda de monitorias, alunos, registro e histórico.
+- **P2**: plano do aluno, preparação, afazeres e notas livres.
+- **P3**: módulo Acadêmico.
+- **P4**: complementos.
 
-### É um CRUD?
+## 2. O que entra e o que sai da demo
 
-Em parte. Afazeres, notas, reuniões, eventos e datas importantes são CRUD direto. Três áreas têm regra de negócio e concentram o risco do projeto:
+| Funcionalidade da demo | Profissional | Acadêmico | Motivo |
+| --- | --- | --- | --- |
+| Telas Hoje e Semana | Entra | Entra | Cada módulo tem as suas |
+| Tela Amanhã | Entra | Sai | Reúne os materiais das monitorias do dia seguinte |
+| Tela Mês | Entra | Entra | Proposto |
+| Horário-base semanal | Adaptado | Adaptado | Vira janela de atendimento em um e grade de aulas no outro |
+| Dias sem aula | Adaptado | Entra | No Profissional, vira bloqueio de dia ou horário |
+| Eventos recorrentes | Adaptado | Adaptado | Só apoios fixos e aulas da graduação se repetem |
+| Empurrar aulas em sequência | Adaptado | Sai | Vale só para o plano de um aluno. Na graduação, a sequência é do professor da disciplina |
+| Recuperar atraso ("I'm behind") | Sai | Sai | Coberto pelo plano do aluno |
+| Cópias e materiais | Entra | Sai | Por monitoria |
+| Diário de avaliações | Sai | Adaptado | O professor não lança notas oficiais. Na graduação, vira provas e trabalhos |
+| Contagem regressiva | Sai | Entra | Ligada à próxima avaliação |
+| Afazeres e notas livres | Entra | Entra | Uma lista por módulo |
+| Reuniões e itens de ação | Sai | Sai | Não selecionado |
+| Impressão | Sai | Sai | Não selecionado |
+| Plano para substituto | Sai | Sai | Não se aplica a monitorias |
+| Mapa curricular por mês | Sai | Sai | Não há currículo fixo |
+| Pedido para IA | Entra | Sai | Texto copiável, sem IA integrada |
+| Tela do ano, objetivos em tela cheia, páginas próprias, ajuda, quatro estilos visuais | Sai | Sai | Proposto: não sustentam a rotina descrita |
 
-1. **Remanejamento de aulas**: empurrar, trocar e recuperar atraso respeitando dias sem aula.
-2. **Recorrência**: eventos que se repetem e pulam dias sem aula, e blocos de horário que valem para um dia ou para todo dia da semana correspondente.
-3. **Dados derivados**: cópias, diário de avaliações, contagem regressiva e progresso do ano são calculados a partir do plano, não cadastrados.
+**Entram sem existir na demo:** login, cadastro e histórico de alunos, registro da monitoria, notas e faltas da graduação e blocos de estudo.
 
-### Como ela funciona por dentro
+**Fora do escopo:** lançamento de notas oficiais, acesso da secretária ou de alunos, integração com sistemas da escola, cobrança e qualquer cópia de código, marca, textos ou visual da demo.
 
-| Aspecto | O que foi observado |
-| --- | --- |
-| Arquitetura | Página única, com HTML, CSS, JavaScript e dados iniciais embutidos. Nenhuma chamada de API do planner foi registrada |
-| Persistência | `localStorage` do navegador. A demo descarta o estado a cada recarga |
-| Autenticação | Não existe |
-| Edições | Gravadas separadas do plano original. Os movimentos ficam em um log de operações por matéria |
-| Inteligência artificial | O planner não chama um modelo. Ele monta um texto de pedido para o usuário levar ao Claude. As respostas da demo são simulações |
-| Impressão | O botão não gera PDF. Ele monta um pedido com os dados da página em JSON, para o Claude gerar o arquivo |
+## 3. Requisitos funcionais
 
-As duas últimas linhas importam para o escopo: "gerar slides", "plano para substituto" e "imprimir" não têm implementação para clonar. Cada uma precisa ser projetada.
+### 3.1 Comuns
 
-## 3. Escopo
+| ID | Requisito | Prioridade | Origem |
+| --- | --- | --- | --- |
+| COM-01 | Entrar e sair com login e senha | P1 | Decidido |
+| COM-02 | Não oferecer cadastro público; a conta é criada pelo administrador | P1 | Proposto |
+| COM-03 | Alternar entre os módulos Profissional e Acadêmico, que não misturam dados nas telas | P1 | Decidido |
+| COM-04 | Manter afazeres com texto, prazo e situação, em uma lista por módulo | P2 | Decidido |
+| COM-05 | Manter notas livres com título e texto, separadas por módulo | P2 | Decidido |
+| COM-06 | Desfazer a exclusão logo após excluir | P4 | Proposto |
 
-**Dentro do escopo:** planejamento de aulas, agenda do dia, da semana, do mês e do ano, afazeres, notas, reuniões, cópias e materiais, controle de lançamento de avaliações, personalização visual e impressão.
+### 3.2 Módulo Profissional
 
-**Fora do escopo:**
+| ID | Requisito | Prioridade | Origem |
+| --- | --- | --- | --- |
+| PRO-01 | Configurar a janela de atendimento por dia da semana, dividida em horários de uma hora. Valor inicial: terça a sábado, das 16h às 20h | P1 | Decidido |
+| PRO-02 | Criar monitoria em um horário livre com aluno ou alunos, tipo (apoio fixo, revisão contínua, reposição, reforço pontual) e conteúdo | P1 | Decidido |
+| PRO-03 | Criar monitoria a partir do horário vazio da semana informando só aluno e tipo | P1 | Proposto: o professor digita o que a secretária avisa, então o registro precisa ser rápido |
+| PRO-04 | Repetir monitoria a cada semana ou a cada duas semanas | P1 | Decidido |
+| PRO-05 | Remarcar ou cancelar uma ocorrência sem alterar as demais, ou encerrar a recorrência a partir de uma data | P1 | Decidido; encerramento proposto |
+| PRO-06 | Bloquear dia ou horário por feriado ou ajuste | P1 | Decidido |
+| PRO-07 | Exibir Hoje com as monitorias do dia, alunos e conteúdo. Os materiais aparecem quando o PRO-19 for entregue | P1 | Decidido |
+| PRO-08 | Exibir a Semana conforme a janela de atendimento, com horários livres, ocupados e bloqueados | P1 | Decidido |
+| PRO-09 | Exibir Amanhã com os materiais a preparar | P2 | Decidido |
+| PRO-10 | Exibir o Mês com as monitorias e os bloqueios | P4 | Proposto |
+| PRO-11 | Cadastrar aluno com nome completo, nível de inglês e turma de origem opcional | P1 | Nome decidido; demais campos propostos |
+| PRO-12 | Registrar a monitoria: situação (realizada, falta ou cancelada), conteúdo trabalhado e observações | P1 | Decidido; situações propostas |
+| PRO-13 | Registrar atividade avaliativa na monitoria: tipo (prova, reposição, recuperação ou atividade), situação (pendente ou entregue) e pontuação de apoio opcional | P1 | Decidido |
+| PRO-14 | Listar as atividades avaliativas pendentes | P4 | Proposto |
+| PRO-15 | Consultar o histórico do aluno, formado pelos registros das monitorias | P1 | Decidido |
+| PRO-16 | Registrar monitoria avulsa sem vincular ao histórico de um aluno | P1 | Decidido |
+| PRO-17 | Montar o plano do aluno como sequência ordenada de conteúdos | P2 | Decidido |
+| PRO-18 | Empurrar um conteúdo e os seguintes no plano de um aluno, com opção de desfazer | P2 | Decidido; desfazer proposto |
+| PRO-19 | Anexar à monitoria links e uma lista do que imprimir ou separar, com marcação de pronto | P2 | Decidido |
+| PRO-20 | Montar um texto copiável para pedir exercícios a uma IA, com nível, conteúdo e dificuldades, sem o nome do aluno | P4 | Decidido |
 
-- Cálculo de notas ou médias. O "Gradebook" da referência só controla se a avaliação já foi lançada em outro sistema.
-- Cadastro de alunos.
-- Venda, cobrança e página de marketing.
-- Cópia de código, marca, textos, citações e identidade visual da referência. Ela é um produto pago: replicamos funcionalidades, com código, textos e design próprios.
+### 3.3 Módulo Acadêmico
 
-## 4. Vocabulário do domínio
+| ID | Requisito | Prioridade | Origem |
+| --- | --- | --- | --- |
+| ACA-01 | Cadastrar semestre com início, fim e dias sem aula | P3 | Decidido |
+| ACA-02 | Cadastrar disciplina com professor, sala, cor e horários semanais | P3 | Decidido; cor proposta |
+| ACA-03 | Exibir Hoje e Semana com aulas, avaliações e blocos de estudo | P3 | Decidido |
+| ACA-04 | Exibir o Mês com as avaliações | P4 | Proposto |
+| ACA-05 | Cadastrar avaliação (prova ou trabalho) com disciplina, data, peso e situação | P3 | Decidido; peso proposto |
+| ACA-06 | Listar as próximas avaliações com contagem regressiva | P3 | Decidido |
+| ACA-07 | Registrar a nota de cada avaliação e calcular a média da disciplina | P3 | Decidido |
+| ACA-08 | Registrar faltas e mostrar quantas ainda são permitidas | P3 | Decidido |
+| ACA-09 | Reservar blocos de estudo na semana, ligados a uma disciplina e, se houver, a uma avaliação | P4 | Decidido; prioridade proposta |
 
-| Termo | Identificador | Definição |
+## 4. Regras de negócio
+
+**RN-01. Um horário, uma monitoria.** Um horário da janela recebe no máximo uma monitoria, com um ou mais alunos. Um único conteúdo vale para todos os presentes.
+
+**RN-02. A secretária decide a agenda.** O planner não sugere nem escolhe horário de reposição. Ele registra o que já foi combinado.
+
+**RN-03. Bloqueio.** Não se cria monitoria em horário bloqueado, e as recorrências pulam o bloqueio. Se já houver monitoria no período, o sistema mostra quais são e pede confirmação antes de cancelá-las.
+
+**RN-04. Recorrência quinzenal.** Um bloqueio não muda a alternância das semanas. Exemplo: apoio nos dias 3, 17 e 31; com o dia 17 bloqueado, o próximo continua sendo o dia 31.
+
+**RN-05. O conteúdo segue a sequência, não a data.** O plano do aluno é uma fila ordenada. Cada monitoria futura do aluno recebe o próximo conteúdo pendente. Se uma monitoria é cancelada ou o aluno falta, o conteúdo passa para a próxima.
+
+**RN-06. Empurrar.** Afeta apenas o plano de um aluno e nunca muda data ou hora de monitoria.
+
+| Monitoria da Ana | Antes | Depois de empurrar B |
 | --- | --- | --- |
-| Ano letivo | `SchoolYear` | Período com início, fim e dias sem aula |
-| Dia letivo | `schoolDay` | Dia de segunda a sexta que não está marcado como sem aula |
-| Matéria | `Subject` | Disciplina lecionada, com cor própria |
-| Aula | `Lesson` | Plano de uma matéria em um dia: título, objetivo, passos, cópias, materiais, links e tipo de avaliação |
-| Bloco | `ScheduleBlock` | Faixa do horário diário. Contém uma matéria ou uma atividade fixa, como almoço |
-| Unidade | `CurriculumUnit` | Tema de uma matéria em um mês do ano |
-| Evento | `CalendarEvent` | Compromisso no calendário, com recorrência opcional |
-| Data importante | `KeyDate` | Marco do ano, exibido na visão anual e no mês |
-| Afazer | `Todo` | Tarefa com prazo, categoria e contexto (escola ou pessoal) |
-| Item de preparo | `PrepItem` | Cópia a fazer ou material a separar, derivado de uma aula |
-| Avaliação | `Assessment` | Prova, teste, atividade ou projeto cujo lançamento é acompanhado |
+| Dia 7 | A | A |
+| Dia 14 | B | (livre) |
+| Dia 21 | C | B |
+| Sem data marcada | (nenhum) | C |
 
-## 5. Requisitos funcionais
+**RN-07. Nada se perde.** Conteúdo sem monitoria futura permanece visível no plano como "sem data". Na demo, a última aula empurrada desaparece das telas.
 
-### 5.1 Visões de planejamento
+**RN-08. Monitoria compartilhada.** Se empurrar o plano de um aluno mudar o conteúdo de uma monitoria com outros participantes, o sistema avisa e pede confirmação. O plano dos outros não muda.
 
-| ID | Requisito | Prioridade | Origem |
-| --- | --- | --- | --- |
-| RF-01 | Exibir a tela Hoje com horário do dia, eventos, afazeres do dia, nota rápida e contagem regressiva | P1 | Observado |
-| RF-02 | Destacar o bloco em andamento conforme o relógio do usuário | P2 | Observado |
-| RF-03 | Exibir a tela Amanhã com o mesmo conteúdo, mais a lista do que copiar e separar | P1 | Observado |
-| RF-04 | Exibir a semana em grade, de segunda a sexta, com eventos, afazeres, notas do dia, blocos e aulas | P1 | Observado |
-| RF-05 | Navegar entre semanas e voltar à semana atual | P1 | Observado |
-| RF-06 | Exibir o mês em calendário ou agenda, filtrando por eventos, aulas ou ambos | P1 | Observado |
-| RF-07 | Exibir o ano inteiro com dias sem aula, datas importantes, dias letivos cumpridos e restantes e percentual concluído | P2 | Observado |
-| RF-08 | Exibir as aulas da semana de uma matéria lado a lado: objetivo, título, passos, cópias e materiais | P2 | Observado |
-| RF-09 | Exibir a página da matéria com a unidade atual, as aulas da semana e o detalhe da aula selecionada | P1 | Observado |
-| RF-10 | Exibir o mapa curricular: unidade de cada matéria por mês, com a atual e a próxima | P2 | Observado |
+**RN-09. Pontuação de apoio.** É anotação livre do professor. Não gera média nem equivale à nota oficial.
 
-### 5.2 Aulas e horário
+**RN-10. Média da disciplina.** É a média ponderada das avaliações com nota. Avaliação sem nota não conta como zero. A fórmula precisa ser conferida com a faculdade.
 
-| ID | Requisito | Prioridade | Origem |
-| --- | --- | --- | --- |
-| RF-11 | Criar, editar e excluir aula com título, objetivo, passos, cópias, materiais, tipo de avaliação e links nomeados | P1 | Edição observada; criação manual e exclusão propostas |
-| RF-12 | Trocar a aula de lugar com outra da mesma matéria na mesma semana | P1 | Observado |
-| RF-13 | Mover uma aula para hoje | P1 | Visto na tela |
-| RF-14 | Empurrar uma aula e as seguintes da matéria em um dia letivo | P1 | Observado |
-| RF-15 | Recuperar atraso: o professor indica em qual aula está hoje, e o sistema move essa aula e as seguintes | P1 | Observado |
-| RF-16 | Desfazer os movimentos de uma matéria | P1 | Observado |
-| RF-17 | Editar horário, nome e detalhe de um bloco, só naquele dia ou em todos os dias da semana correspondentes | P1 | Recorrência observada; dia único visto na tela |
-| RF-18 | Aplicar horário especial a uma data | P2 | Presente nos dados; edição proposta |
-| RF-19 | Reunir os objetivos do dia para copiar ou projetar em tela cheia | P2 | Visto na tela |
-| RF-20 | Cadastrar ano letivo, dias sem aula, matérias, horário-base e mapa curricular | P1 | Proposto: na demo esses dados já vêm preenchidos |
+**RN-11. Limite de faltas.** É definido em cada disciplina, em número de aulas. O sistema avisa quando restarem duas faltas ou menos.
 
-### 5.3 Calendário
+**RN-12. Módulos separados.** O sistema não avisa sobre choque entre uma monitoria e um compromisso da graduação. É consequência da separação decidida.
 
-| ID | Requisito | Prioridade | Origem |
-| --- | --- | --- | --- |
-| RF-21 | Criar, editar e excluir evento com data, hora opcional e descrição | P1 | Criação observada; edição e exclusão vistas na tela |
-| RF-22 | Repetir evento a cada semana, a cada duas semanas, todo dia letivo ou todo mês, com data-limite opcional | P1 | Repetição semanal observada; demais opções vistas na tela |
-| RF-23 | Adicionar e excluir datas importantes, que também aparecem no mês | P2 | Adição e exibição observadas; exclusão vista na tela |
-| RF-24 | Editar nome e data da contagem regressiva, exibida em dias corridos e em dias letivos | P2 | Visto na tela |
+**RN-13. Links.** Só `http` e `https` são aceitos.
 
-### 5.4 Afazeres, notas e reuniões
+**RN-14. Módulos não se referenciam.** Um dado do Profissional nunca aponta para um dado do Acadêmico, nem o contrário. Os dois apontam apenas para o usuário. Afazeres e notas livres existem separadamente em cada módulo e não são movidos de um para o outro.
 
-| ID | Requisito | Prioridade | Origem |
-| --- | --- | --- | --- |
-| RF-25 | Criar, concluir e excluir afazer com texto, prazo, categoria (cópias, correção, pessoal, outros) e contexto | P1 | Observado |
-| RF-26 | Agrupar afazeres em hoje, esta semana e mais tarde, filtrar por categoria e contexto e mostrar o progresso | P1 | Agrupamento e progresso observados; filtros vistos na tela |
-| RF-27 | Criar, editar e excluir notas com título e texto | P1 | Criação observada; edição e exclusão vistas na tela |
-| RF-28 | Manter uma nota por dia, compartilhada entre as telas Hoje e Semana | P1 | Observado |
-| RF-29 | Criar, editar e excluir reuniões com título, data, texto e itens de ação | P2 | Visto na tela |
-| RF-30 | Transformar item de ação em afazer e indicar que já foi enviado | P2 | Observado |
-| RF-31 | Extrair notas e itens de ação da imagem de uma reunião | P3 | Visto na tela |
+As regras RN-03 a RN-05, RN-08, RN-10 e RN-11 são propostas.
 
-### 5.5 Preparo e avaliações
+## 5. Requisitos não funcionais
 
-| ID | Requisito | Prioridade | Origem |
-| --- | --- | --- | --- |
-| RF-32 | Derivar das aulas a lista semanal de cópias e materiais, agrupada por dia ou por matéria, com progresso | P1 | Observado |
-| RF-33 | Marcar item de preparo como pronto | P1 | Observado |
-| RF-34 | Listar automaticamente toda aula marcada como prova, teste, atividade ou projeto | P1 | Observado |
-| RF-35 | Registrar a situação da avaliação: não lançada, faltam alguns, lançada ou não avaliada | P1 | "Lançada" observada; demais vistas na tela |
-| RF-36 | Separar as avaliações futuras e contar as pendentes | P1 | Observado |
-| RF-37 | Adicionar avaliação que não vem de uma aula | P2 | Visto na tela |
-
-### 5.6 Geração, impressão e personalização
-
-| ID | Requisito | Prioridade | Origem |
-| --- | --- | --- | --- |
-| RF-38 | Imprimir dia, semana, mês ou plano de aulas em uma página, com o estilo escolhido | P2 | Seleção observada; geração do arquivo proposta |
-| RF-39 | Montar plano para substituto: por matéria, escolher entre dar a aula planejada ou entregar um pacote de atividades, com observações | P2 | Montagem do pedido observada |
-| RF-40 | Gerar slides, revisão, folha de exercícios ou atividade de saída a partir de uma aula | P3 | Montagem do pedido observada; geração simulada |
-| RF-41 | Gerar rascunho de uma aula ou dos dias vazios da semana, identificado como gerado por IA até a revisão | P3 | Formulários vistos na tela; resultado simulado |
-| RF-42 | Escolher entre quatro estilos visuais | P2 | Troca observada |
-| RF-43 | Definir as cores de cada matéria, do fundo, da página e do menu, e restaurar o padrão | P2 | Visto na tela |
-| RF-44 | Criar páginas próprias com tabela, lista de verificação e notas | P3 | Resultado simulado observado |
-| RF-45 | Oferecer página de ajuda com busca e temas | P3 | Visto na tela |
-| RF-46 | Criar conta, entrar e sair | P1 | Proposto; depende da decisão D-01 |
-
-## 6. Regras de negócio
-
-**RN-01. Dia letivo.** Sábados, domingos e dias marcados como sem aula não recebem aulas nem ocorrências de eventos recorrentes.
-
-**RN-02. Empurrar.** A aula escolhida e as seguintes da mesma matéria avançam N dias letivos. O dia de origem fica vazio. As aulas anteriores e as outras matérias não mudam.
-
-| Dia | Antes | Depois de empurrar a aula de quarta |
-| --- | --- | --- |
-| Segunda | A | A |
-| Terça | B | B |
-| Quarta | C | (vazio) |
-| Quinta | D | C |
-| Sexta | E | D |
-| Próxima segunda | (vazio) | E |
-
-A última linha é o comportamento exigido, não o da referência (seção 9).
-
-**RN-03. Dias vazios são preservados.** Um dia vazio no meio da sequência também avança; ele não absorve o deslocamento.
-
-**RN-04. Recuperar atraso.** O deslocamento é o número de dias letivos entre a data da aula escolhida e hoje. Exemplo observado: hoje é terça e o professor escolhe a aula da sexta anterior; ela e as seguintes avançam dois dias letivos.
-
-**RN-05. Trocar.** As duas aulas trocam de data. Nenhuma outra se move.
-
-**RN-06. Desfazer.** Na referência, desfazer remove todos os movimentos da matéria de uma vez. Proposta: desfazer um movimento por vez, do mais recente para o mais antigo.
-
-**RN-07. Recorrência.** Uma ocorrência que cai em dia sem aula é omitida, não transferida. Exemplo observado: evento semanal às quintas, de 10 de dezembro a 31 de janeiro, não aparece nas duas quintas do recesso.
-
-**RN-08. Dados derivados acompanham a aula.** Mover ou editar uma aula atualiza semana, mês, preparo e avaliações. A situação já registrada (cópia pronta, avaliação lançada) deve seguir a aula. Proposto: a referência identifica cópias por data, matéria e texto, o que não garante isso.
-
-**RN-09. Progresso do ano.** O percentual é a razão entre dias letivos cumpridos e o total de dias letivos. Exemplo observado: 76 de 178 resulta em 43%.
-
-**RN-10. Afazer.** Texto vazio é rejeitado. Sem prazo informado, assume a data de hoje.
-
-**RN-11. Avaliação futura.** Só pode ser lançada a partir da data em que é aplicada.
-
-**RN-12. Links.** Só `http` e `https` são aceitos. Os demais esquemas são rejeitados com mensagem. A referência não executa `javascript:`, mas o transforma em um link quebrado.
-
-## 7. Requisitos não funcionais
-
-As metas numéricas são propostas; a referência não publica nenhuma.
+As metas numéricas são propostas.
 
 | ID | Categoria | Requisito | Como verificar |
 | --- | --- | --- | --- |
-| RNF-01 | Desempenho | Trocar de tela em até 200 ms no percentil 95, com um ano letivo completo carregado | Teste automatizado com 4 matérias e 180 dias letivos |
-| RNF-02 | Desempenho | Conteúdo principal visível em até 2,5 s em rede 4G simulada | Lighthouse, métrica LCP |
-| RNF-03 | Desempenho | Resposta da API em até 300 ms no percentil 95 | Teste de carga com 50 usuários simultâneos |
-| RNF-04 | Integridade | Nenhuma operação de remanejamento perde ou duplica aula | Teste baseado em propriedades: o conjunto de aulas é igual antes e depois |
-| RNF-05 | Integridade | Cada remanejamento é atômico | Falha injetada no meio da operação mantém o estado anterior |
-| RNF-06 | Durabilidade | Edições são salvas sem botão geral de salvar, e a falha ao salvar fica visível | Teste com a rede interrompida |
-| RNF-07 | Durabilidade | Backup diário, com restauração testada | Restauração em ambiente separado |
-| RNF-08 | Segurança | Cada usuário acessa somente os próprios dados | Teste de autorização em todos os endpoints |
-| RNF-09 | Segurança | Tráfego em HTTPS, senha com hash adequado e texto do usuário escapado na exibição | Revisão e testes de injeção de script |
-| RNF-10 | Privacidade | Orientar o uso de iniciais e não ter campo para nome completo, matrícula ou nascimento de aluno. A orientação existe na referência | Revisão do modelo e das telas |
-| RNF-11 | Privacidade | Permitir exportar e excluir todos os dados da conta, em linha com a LGPD | Teste de ponta a ponta |
-| RNF-12 | Acessibilidade | Atender WCAG 2.2 nível AA nos fluxos P1, incluindo uso completo por teclado | axe sem violações graves e roteiro manual por teclado |
-| RNF-13 | Responsividade | Funcionar a partir de 360 px sem rolagem horizontal da página. A referência se adapta a 390 px | Teste visual em 360, 768 e 1280 px |
-| RNF-14 | Aparência | Respeitar tema escuro e preferência por menos movimento, como a referência | Emulação no navegador |
-| RNF-15 | Compatibilidade | Duas versões mais recentes de Chrome, Edge, Firefox e Safari | Testes de ponta a ponta nos motores correspondentes |
-| RNF-16 | Internacionalização | Textos fora do código, em português na primeira versão, com datas no formato local | Análise estática e revisão |
-| RNF-17 | Tempo | Datas de aula são datas de calendário, sem hora nem fuso. "Hoje" segue o fuso do usuário | Testes na virada do dia e em fusos diferentes |
-| RNF-18 | Manutenibilidade | Regras de remanejamento e recorrência isoladas de interface e banco, com cobertura mínima de 90% | Relatório de cobertura na integração contínua |
-| RNF-19 | Observabilidade | Log estruturado de erros e de remanejamentos, sem conteúdo de notas | Revisão dos logs |
+| RNF-01 | Segurança | Toda rota de dados exige sessão válida e só acessa dados da própria conta | Teste de autorização em todas as rotas |
+| RNF-02 | Segurança | Toda tabela dos módulos tem `user_id` obrigatório, e toda consulta filtra pelo usuário da sessão, nunca por um valor enviado pelo navegador | Verificação do esquema do banco e teste com duas contas |
+| RNF-03 | Segurança | HTTPS, senha com hash próprio para senhas, limite de tentativas de login e segredos fora do repositório, que é público | Revisão, testes e varredura de segredos |
+| RNF-04 | Privacidade | Guardar do aluno somente nome completo, nível, turma de origem e registros. Sem matrícula, nascimento, documento ou contato | Revisão do modelo de dados |
+| RNF-05 | Privacidade | Excluir um aluno remove nome, plano e registros. Os dados da conta podem ser exportados | Teste de ponta a ponta |
+| RNF-06 | Privacidade | Nome de aluno não aparece em log, URL, texto para IA, dado de teste nem no repositório | Teste automatizado e revisão |
+| RNF-07 | Privacidade | O uso de conteúdo para treinar IA fica desativado na conta da Vercel antes do primeiro dado real | Conferência manual registrada na publicação |
+| RNF-08 | Durabilidade | Backup diário cifrado, em local privado, com restauração testada | Restauração em banco separado |
+| RNF-09 | Integridade | Empurrar, remarcar e cancelar nunca perdem nem duplicam conteúdo ou registro | Teste baseado em propriedades |
+| RNF-10 | Integridade | Cada uma dessas operações é atômica | Falha injetada no meio da operação |
+| RNF-11 | Usabilidade | Registrar no celular uma monitoria avisada pela secretária em até 15 segundos | Teste com o usuário |
+| RNF-12 | Desempenho | Troca de tela em até 500 ms no percentil 95, e primeiro acesso após inatividade em até 3 s | Medição no ambiente publicado |
+| RNF-13 | Responsividade | Funcionar a partir de 360 px sem rolagem horizontal da página | Teste em 360, 768 e 1280 px |
+| RNF-14 | Acessibilidade | WCAG 2.2 nível AA nos fluxos P1, com uso completo por teclado | axe sem violações graves e roteiro manual |
+| RNF-15 | Tempo | Horários seguem o fuso de São Paulo, e "hoje" muda à meia-noite local, com o servidor em outro fuso | Teste na virada do dia |
+| RNF-16 | Custo | Operar dentro dos planos gratuitos, sem cartão cadastrado | Conferência mensal do consumo |
+| RNF-17 | Manutenibilidade | Regras de recorrência e de plano do aluno isoladas de interface e banco, com cobertura mínima de 90% | Relatório de cobertura |
+| RNF-18 | Manutenibilidade | O código de um módulo não importa código nem consulta tabelas do outro | Teste de arquitetura na integração contínua |
+| RNF-19 | Idioma | Interface em português do Brasil | Revisão |
 
-## 8. Modelo de dados proposto
+## 6. Arquitetura e infraestrutura
+
+Um único projeto em TypeScript, com interface e API publicadas juntas na Vercel, e banco Postgres no Neon.
+
+| Opção avaliada | Resultado | Motivo |
+| --- | --- | --- |
+| Vercel + Neon | Escolhida | Um deploy, sem custo e sem hibernação longa |
+| Vercel + Render + Neon | Descartada | O serviço gratuito [dorme após 15 minutos e leva cerca de um minuto para voltar](https://render.com/docs/free) |
+| Vercel + Fly.io + Neon | Descartada | O [crédito mensal de US$ 5 exige cartão, e ultrapassá-lo cobra o mês inteiro](https://docs.fly.io/about/free-trial) |
+| Postgres no Supabase | Descartada | O plano gratuito [pausa após uma semana sem uso e não inclui backup](https://supabase.com/pricing) |
+| Postgres no Render | Descartada | O banco gratuito [expira em 30 dias](https://render.com/docs/free) |
+
+Tecnologias escolhidas:
+
+| Parte | Escolha | Motivo |
+| --- | --- | --- |
+| Interface e API | Next.js com Tailwind | Um projeto só, com publicação direta na Vercel |
+| Banco | Drizzle | Suporta os três schemas e as chaves compostas, com migrações em SQL que podem ser revisadas |
+| Login | Better Auth, com e-mail e senha | Mantém contas e sessões no próprio banco, sem serviço externo |
+| Testes | Vitest, com um Postgres temporário | Verifica as regras no banco real |
+| Banco de desenvolvimento | Postgres embutido, iniciado com o projeto | Dispensa instalar Postgres ou Docker |
+
+Limites que afetam o projeto:
+
+- **Neon gratuito**: [1 GB por projeto, 100 horas de computação por mês, suspensão após 5 minutos sem uso e histórico de restauração de 6 horas](https://neon.com/pricing). As 6 horas não substituem backup, o que motiva o RNF-08.
+- **Região**: a Vercel usa Washington por padrão e o plano Hobby permite [uma região](https://vercel.com/docs/functions/configuring-functions/region). Usar São Paulo nos dois serviços, confirmando na publicação que o Hobby aceita essa região.
+- **Uso permitido**: o Hobby é restrito a [uso pessoal ou não comercial](https://vercel.com/legal/terms). Uma agenda individual e gratuita parece caber, mas os termos não tratam de uso ligado ao trabalho. Se a escola ou outros professores passarem a usar, será preciso outro plano ou provedor.
+- **Treinamento de IA**: no Hobby, os mesmos termos permitem usar o conteúdo enviado para treinar modelos e compartilhá-lo com terceiros, com opção de desativar na conta. Não ficou claro se dados que passam pela aplicação estão incluídos, o que motiva o RNF-07.
+
+## 7. Modelo de dados
+
+### 7.1 Separação entre os módulos
+
+Um único banco Postgres, dividido em três schemas:
+
+| Schema | Conteúdo |
+| --- | --- |
+| `identity` | Usuário, credenciais e sessões de login |
+| `professional` | Janela de atendimento, bloqueios, monitorias, alunos, planos, registros, materiais, afazeres e notas livres |
+| `academic` | Semestres, disciplinas, aulas, avaliações, faltas, blocos de estudo, afazeres e notas livres |
+
+- Chaves estrangeiras são permitidas dentro do mesmo schema e para `identity`. Entre `professional` e `academic`, são proibidas (RN-14).
+- O schema organiza e impede a mistura de assuntos. Quem protege os dados de outra conta é o `user_id` (RNF-02).
+- Uma tabela filha tem o mesmo `user_id` da tabela mãe, garantido por chave estrangeira composta.
+- Nomes de alunos existem somente em `professional`, o que facilita excluir, exportar e restringir o acesso a eles.
+
+| Alternativa | Motivo da rejeição |
+| --- | --- |
+| Tabelas únicas de afazeres e notas, com um campo de módulo | Uma consulta sem o filtro mistura os módulos. O custo aceito é manter tabelas parecidas em dois schemas |
+| Um banco por módulo | Duas conexões, dois backups e duas rotinas de atualização, sem chave estrangeira para o usuário |
+| Um schema só | A separação dependeria apenas da disciplina no código |
+
+### 7.2 Entidades
+
+O diagrama omite o `user_id` das tabelas filhas.
 
 ```mermaid
 erDiagram
-    USER ||--o{ SCHOOL_YEAR : owns
-    SCHOOL_YEAR ||--o{ NO_SCHOOL_DAY : excludes
-    SCHOOL_YEAR ||--o{ SUBJECT : has
-    SCHOOL_YEAR ||--o{ SCHEDULE_BLOCK : defines
-    SCHOOL_YEAR ||--o{ CALENDAR_EVENT : contains
-    SCHOOL_YEAR ||--o{ KEY_DATE : marks
-    SUBJECT ||--o{ LESSON : plans
-    SUBJECT ||--o{ CURRICULUM_UNIT : covers
-    SUBJECT ||--o{ LESSON_MOVE : records
-    SUBJECT |o--o{ SCHEDULE_BLOCK : fills
-    LESSON ||--o{ PREP_ITEM : requires
-    LESSON ||--o{ LESSON_LINK : references
-    LESSON |o--o| ASSESSMENT : generates
-    SUBJECT ||--o{ ASSESSMENT : groups
-    USER ||--o{ TODO : tracks
-    USER ||--o{ NOTE : writes
-    USER ||--o{ DAY_NOTE : writes
-    USER ||--o{ MEETING : records
-    MEETING ||--o{ ACTION_ITEM : produces
-    ACTION_ITEM |o--o| TODO : becomes
+    USER ||--o{ AVAILABILITY_WINDOW : defines
+    USER ||--o{ BLOCKED_PERIOD : defines
+    USER ||--o{ STUDENT : supports
+    USER ||--o{ TUTORING_SERIES : schedules
+    USER ||--o{ TUTORING_SESSION : conducts
+    TUTORING_SERIES |o--o{ TUTORING_SESSION : generates
+    TUTORING_SESSION ||--o{ SESSION_PARTICIPANT : includes
+    STUDENT |o--o{ SESSION_PARTICIPANT : attends
+    TUTORING_SESSION ||--o| SESSION_RECORD : documents
+    SESSION_RECORD ||--o{ GRADED_ACTIVITY : contains
+    TUTORING_SESSION ||--o{ SESSION_MATERIAL : needs
+    STUDENT ||--o| STUDENT_PLAN : follows
+    STUDENT_PLAN ||--o{ PLAN_TOPIC : orders
+    USER ||--o{ SEMESTER : attends
+    SEMESTER ||--o{ NO_CLASS_DAY : excludes
+    SEMESTER ||--o{ COURSE : contains
+    COURSE ||--o{ CLASS_SCHEDULE : repeats
+    COURSE ||--o{ ASSESSMENT : grades
+    COURSE ||--o{ ABSENCE : counts
+    COURSE ||--o{ STUDY_BLOCK : reserves
+    ASSESSMENT |o--o{ STUDY_BLOCK : prepares
+    USER ||--o{ PROFESSIONAL_TODO : tracks
+    USER ||--o{ PROFESSIONAL_NOTE : writes
+    USER ||--o{ ACADEMIC_TODO : tracks
+    USER ||--o{ ACADEMIC_NOTE : writes
 ```
 
-Decisões embutidas no modelo:
-
-- `Lesson` tem identificador próprio, e a data é um atributo. Por isso cópias e avaliações seguem a aula quando ela muda de dia (RN-08).
-- `Lesson` é única por matéria e data. Remanejamentos são aplicados em uma transação (RNF-05).
-- `LessonMove` guarda o histórico necessário para desfazer (RN-06).
-- `ScheduleBlock` vale para um dia da semana ou para uma data específica; a data específica prevalece.
-- `CalendarEvent` guarda a regra de repetição. As ocorrências são calculadas, não gravadas.
-- Contagem regressiva e progresso do ano são calculados na leitura.
-
-## 9. Defeitos da referência que não devem ser replicados
-
-| Defeito observado | Consequência | Tratamento |
+| Termo do glossário | Identificador | Schema |
 | --- | --- | --- |
-| Ao empurrar aulas para além da última semana carregada, a última deixa de aparecer em semana, mês e diário de avaliações | Uma prova pode sumir do planejamento sem aviso | RN-02 e RNF-04 |
-| Dados só no navegador | Limpar o navegador apaga o planner, e não há uso em dois dispositivos | Decisão D-01 |
-| Excluir afazer não pede confirmação nem oferece desfazer | Perda por clique acidental | Oferecer desfazer após excluir |
-| A janela de objetivos não recebe o foco ao abrir, e as de cores, impressão e objetivos são anunciadas como "Sub plans" | Uso prejudicado com teclado e leitor de tela | RNF-12 |
-| Idioma do documento não declarado | Leitor de tela pode usar a pronúncia errada | RNF-12 |
+| Monitoria | `TutoringSession` | `professional` |
+| Recorrência de apoio fixo | `TutoringSeries` | `professional` |
+| Janela de Atendimento | `AvailabilityWindow` | `professional` |
+| Bloqueio | `BlockedPeriod` | `professional` |
+| Aluno | `Student` | `professional` |
+| Plano do Aluno | `StudentPlan` | `professional` |
+| Registro da Monitoria | `SessionRecord` | `professional` |
+| Atividade Avaliativa | `GradedActivity` | `professional` |
+| Disciplina | `Course` | `academic` |
+| Avaliação | `Assessment` | `academic` |
+| Bloco de Estudo | `StudyBlock` | `academic` |
 
-## 10. Decisões em aberto
+- `SessionParticipant` pode não apontar para um `Student`: é o caso da monitoria avulsa sem histórico.
+- `PlanTopic` guarda posição, não data (RN-05).
+- Afazeres e notas livres são as tabelas `todos` e `notes` de cada schema.
 
-| ID | Decisão | Recomendação | O que muda |
+## 8. Pendências
+
+| ID | Pendência | Quem resolve | Bloqueia |
 | --- | --- | --- | --- |
-| D-01 | Dados no navegador ou em servidor com login | Servidor com banco relacional: evita a perda de dados da referência e permite vários dispositivos | Se for só navegador, saem RF-46, RNF-03, RNF-07 e RNF-08 |
-| D-02 | IA integrada, pedido copiável ou nenhuma | Começar sem IA. O valor central está no remanejamento e não depende dela | Afeta RF-31, RF-40 e RF-41, além de custo por uso e privacidade |
-| D-03 | Tecnologias de front-end e back-end | Decidir depois de D-01 e registrar em ADR | Estrutura do repositório e esteira de integração |
-| D-04 | Público brasileiro ou internacional | Português e calendário letivo brasileiro. O ano da referência vai de agosto a junho | Ano letivo, feriados e textos |
+| P-01 | A escola permite que o professor guarde nome completo e desempenho de alunos em sistema próprio? | Professor, com a escola | Uso com dados reais |
+| P-02 | Confirmar com o professor as regras propostas da seção 4 e os itens propostos da seção 2 | Professor | Etapas 2 e 3 |
+| P-03 | Fórmula da média e regra de faltas da faculdade | Professor | Etapa 6 |
+| P-04 | Onde guardar o backup cifrado, fora do repositório público | Desenvolvimento | Uso com dados reais |
 
-## 11. Ordem de construção
+## 9. Ordem de construção
 
-Cada etapa entrega algo utilizável de ponta a ponta.
+Cada etapa entrega algo utilizável. A publicação na Vercel e no Neon é feita à parte, antes do primeiro uso pelo professor.
 
-1. **Base do ano letivo**: cadastro de ano, dias sem aula, matérias e horário, com a tela Hoje. Cobre RF-01, RF-17, RF-20 e, se D-01 confirmar servidor, RF-46.
-2. **Aulas e remanejamento**: edição de aula, semana, página da matéria, empurrar, trocar, recuperar atraso e desfazer. Cobre RF-04, RF-05, RF-09 e RF-11 a RF-16. É a etapa de maior risco e deve começar pelos testes da seção 6.
-3. **Derivados do plano**: Amanhã, cópias e avaliações. Cobre RF-03 e RF-32 a RF-36.
-4. **Calendário e registros**: mês, eventos recorrentes, afazeres e notas. Cobre RF-06, RF-21, RF-22 e RF-25 a RF-28.
-5. **Paridade**: requisitos P2.
-6. **Extensões**: requisitos P3, conforme D-02.
+1. **Fundação**: login, troca de módulo e banco com os três schemas. COM-01 a COM-03.
+2. **Agenda de monitorias**: cadastro de aluno, janela, monitorias, bloqueios, Hoje e Semana. PRO-01 a PRO-08, PRO-11 e PRO-16.
+3. **Registro e histórico**: PRO-12, PRO-13 e PRO-15.
+4. **Plano e preparação**: PRO-09, PRO-17 a PRO-19, COM-04 e COM-05.
+5. **Graduação, agenda e prazos**: ACA-01 a ACA-03, ACA-05 e ACA-06.
+6. **Graduação, notas e faltas**: ACA-07 e ACA-08.
+7. **Complementos**: requisitos P4.
 
-A primeira versão está pronta quando todos os requisitos P1 passam em teste de ponta a ponta e RNF-04, RNF-05, RNF-08 e RNF-12 estão verificados.
+As etapas 1 a 3 formam a primeira versão. Até que P-01, P-04 e RNF-07 estejam resolvidos, o sistema usa apenas alunos fictícios.
