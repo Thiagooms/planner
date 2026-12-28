@@ -1,0 +1,32 @@
+export type IsoDate = string;
+
+const DAY_IN_MS = 86_400_000;
+const DAYS_IN_WEEK = 7;
+const TIME_ZONE = "America/Sao_Paulo";
+
+const localDateFormat = new Intl.DateTimeFormat("en-CA", {
+  timeZone: TIME_ZONE,
+  year: "numeric",
+  month: "2-digit",
+  day: "2-digit",
+});
+
+const toEpochDay = (date: IsoDate) => Date.parse(`${date}T00:00:00Z`) / DAY_IN_MS;
+const fromEpochDay = (day: number): IsoDate => new Date(day * DAY_IN_MS).toISOString().slice(0, 10);
+
+export function isIsoDate(value: string) {
+  return /^\d{4}-\d{2}-\d{2}$/.test(value) && !Number.isNaN(toEpochDay(value)) && fromEpochDay(toEpochDay(value)) === value;
+}
+
+export const todayInSaoPaulo = (now = new Date()): IsoDate => localDateFormat.format(now);
+
+export const addDays = (date: IsoDate, days: number) => fromEpochDay(toEpochDay(date) + days);
+
+export const daysBetween = (from: IsoDate, to: IsoDate) => toEpochDay(to) - toEpochDay(from);
+
+export const weekdayOf = (date: IsoDate) => new Date(toEpochDay(date) * DAY_IN_MS).getUTCDay();
+
+export function weekOf(date: IsoDate): IsoDate[] {
+  const monday = addDays(date, -((weekdayOf(date) + 6) % DAYS_IN_WEEK));
+  return Array.from({ length: DAYS_IN_WEEK }, (_, offset) => addDays(monday, offset));
+}
