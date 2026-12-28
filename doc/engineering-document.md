@@ -202,7 +202,7 @@ As metas numéricas são propostas.
 | RNF-05 | Privacidade | Excluir um aluno remove nome, plano e registros. Os dados da conta podem ser exportados | Teste de ponta a ponta |
 | RNF-06 | Privacidade | Nome de aluno não aparece em log, URL, texto para IA, dado de teste nem no repositório | Teste automatizado e revisão |
 | RNF-07 | Privacidade | O uso de conteúdo para treinar IA fica desativado na conta da Vercel antes do primeiro dado real | Conferência manual registrada na publicação |
-| RNF-08 | Durabilidade | Backup diário cifrado, em local privado, com restauração testada | Restauração em banco separado |
+| RNF-08 | Durabilidade | Backup diário cifrado, em local privado, com restauração testada. As cópias ficam por 30 dias | Restauração em banco separado, conforme o [roteiro](deployment.md#cópia-de-segurança) |
 | RNF-09 | Integridade | Empurrar, remarcar e cancelar nunca perdem nem duplicam conteúdo ou registro | Teste baseado em propriedades |
 | RNF-10 | Integridade | Cada uma dessas operações é atômica | Falha injetada no meio da operação |
 | RNF-11 | Usabilidade | Registrar no celular uma monitoria avisada pela secretária em até 15 segundos | Teste com o usuário |
@@ -341,7 +341,7 @@ erDiagram
 | P-01 | A escola permite que o professor guarde nome completo e desempenho de alunos em sistema próprio? | Professor, com a escola | Uso com dados reais |
 | P-02 | Confirmar com o professor as regras propostas da seção 4 e os itens propostos da seção 2 | Professor | Etapas 2 e 3 |
 | P-03 | Conferir com a faculdade a fórmula da média (RN-10) e a contagem de faltas (RN-11 e RN-38) | Professor | Confiar na média e no limite mostrados |
-| P-04 | Onde guardar o backup cifrado, fora do repositório público | Desenvolvimento | Uso com dados reais |
+| P-04 | Preparar o backup cifrado do banco publicado, agendar e conferir uma restauração | Desenvolvimento | Uso com dados reais |
 
 ## 9. Ordem de construção
 

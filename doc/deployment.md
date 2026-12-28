@@ -105,6 +105,63 @@ npm run db:migrate -- --env .env.neon
 
 Se uma versão sair com defeito, abra **Deployments** na Vercel, escolha a anterior e use **Instant Rollback**. Isso volta o código, mas não o banco.
 
+## Cópia de segurança
+
+O computador do desenvolvimento copia o banco publicado todo dia, em um arquivo cifrado. O arquivo só abre com a **chave de recuperação**, que fica com você e não no computador. Assim, quem encontrar os arquivos não consegue ler os dados.
+
+A cópia leva as contas e os dados dos dois módulos. Sessões de login ficam de fora, porque permitiriam entrar na conta.
+
+### Preparar
+
+1. Escolha a pasta e guarde a chave. O comando sugere uma pasta do OneDrive, se houver, para que a cópia sobreviva à perda do computador. A chave vai para a área de transferência: salve-a em um gerenciador de senhas.
+
+```powershell
+npm run backup:setup
+```
+
+2. Faça a primeira cópia. O comando usa o endereço do `.env.neon`.
+
+```powershell
+npm run backup
+```
+
+3. Confira se ela volta. O comando pede a chave, restaura a cópia mais nova em um banco temporário neste computador, compara linha por linha e apaga o banco temporário.
+
+```powershell
+npm run backup:check
+```
+
+4. Agende a cópia diária, às 21h.
+
+```powershell
+npm run backup:schedule
+```
+
+A tarefa se chama "Backup do planner" no Agendador de Tarefas do Windows. Ela roda com a sua sessão aberta e, se o computador estava desligado às 21h, roda quando ele voltar. Se falhar, aparece um aviso na tela.
+
+### Manter
+
+- Cópias com mais de 30 dias são apagadas quando uma nova é salva. Por isso, um aluno excluído some das cópias em até 30 dias de cópias em dia (RNF-05).
+- Repita a conferência todo mês e depois de cada mudança nas tabelas. Uma cópia nunca restaurada não é garantia.
+- **Se a chave for perdida**, as cópias existentes não abrem mais. Apague o arquivo `.backup.json` da pasta do projeto e prepare de novo.
+
+### Restaurar
+
+Use quando os dados publicados se perderem. A restauração só aceita um banco vazio, para nunca escrever por cima do que existe.
+
+1. No Neon, crie outro projeto, na região de São Paulo.
+2. Crie o arquivo `.env.restore` com o endereço **direto** do banco novo, no mesmo formato do `.env.neon`.
+3. Restaure a cópia mais nova. Para usar outra, acrescente `--file "caminho da cópia"`.
+
+```powershell
+npm run backup:restore -- --env .env.restore
+```
+
+4. Na Vercel, troque `DATABASE_URL` pelo endereço **compartilhado** do banco novo e use **Redeploy**.
+5. Atualize o `.env.neon` com o endereço direto do banco novo. Todos precisarão entrar outra vez.
+
+Em outro computador, baixe o projeto, rode `npm install` e informe o arquivo com `--file`. As cópias seguem o formato [age](https://age-encryption.org) e também abrem com a ferramenta oficial.
+
 ## Problemas comuns
 
 | Sintoma | Causa provável |
@@ -121,4 +178,5 @@ Se uma versão sair com defeito, abra **Deployments** na Vercel, escolha a anter
 
 - **Endereço do banco**: gere outra senha no Neon, atualize `DATABASE_URL` na Vercel e no `.env.neon`, e publique de novo.
 - **Celular ou computador perdido**: o login dura 400 dias e se renova com o uso. Troque o `BETTER_AUTH_SECRET`, como abaixo, para desconectar todos os aparelhos.
+- **Chave de recuperação**: apague as cópias da pasta e o `.backup.json`, e prepare o backup de novo. Quem tiver a chave e uma cópia antiga consegue ler os dados.
 - **`BETTER_AUTH_SECRET`**: gere outro valor, atualize na Vercel e publique de novo. Todos precisarão entrar outra vez.
