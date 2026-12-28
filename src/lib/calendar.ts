@@ -37,3 +37,6 @@ export const clockInSaoPaulo = (now = new Date()) => ({
   date: todayInSaoPaulo(now),
   hour: Number(localHourFormat.format(now)),
 });
+
+export const isStorableDate = (value: string) =>
+  isIsoDate(value) && value >= "2000-01-01" && value <= "2100-12-31";

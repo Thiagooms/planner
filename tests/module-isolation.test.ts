@@ -57,6 +57,12 @@ describe("código", () => {
     expect(files.filter((file) => importsModule(readFileSync(file, "utf8"), other))).toEqual([]);
   });
 
+  it.each(["professional", "academic"])("o código comum de afazeres e notas não importa %s", (module) => {
+    const files = listFiles(path.join(source, "modules/notebook"));
+    expect(files.length).toBeGreaterThan(0);
+    expect(files.filter((file) => importsModule(readFileSync(file, "utf8"), module))).toEqual([]);
+  });
+
   it("detecta uma importação proibida", () => {
     expect(importsModule('import { x } from "@/modules/academic/schema";', "academic")).toBe(true);
     expect(importsModule('await import("../academic")', "academic")).toBe(true);

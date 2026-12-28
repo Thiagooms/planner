@@ -1,10 +1,8 @@
 import { z } from "zod";
-import { isIsoDate } from "@/lib/calendar";
+import { isIsoDate, isStorableDate } from "@/lib/calendar";
 import { gradedActivityKind, gradedActivityStatus, recordOutcome, sessionKind } from "./schema";
 
-const isoDate = z
-  .string()
-  .refine((value) => isIsoDate(value) && value >= "2000-01-01" && value <= "2100-12-31", "Data inválida.");
+const isoDate = z.string().refine(isStorableDate, "Data inválida.");
 const hour = z.int().min(0).max(23);
 const endHour = z.int().min(1).max(24);
 const optionalText = (maxLength: number) =>
@@ -90,6 +88,37 @@ export const seriesInput = z
 
 export const seriesEndInput = z.strictObject({ fromDate: isoDate });
 
+const topicTitle = z.string().trim().min(1).max(120);
+
+export const topicsInput = z.strictObject({ titles: z.array(topicTitle).min(1).max(60) });
+
+export const topicChangesInput = z
+  .strictObject({ title: topicTitle, position: z.int().min(1).max(100) })
+  .partial()
+  .refine(hasChanges, NO_CHANGES);
+
+export const pushInput = z.strictObject({ confirmedRefs: z.array(sessionRefInput).max(100).default([]) });
+
+const webLink = z
+  .string()
+  .trim()
+  .max(2000)
+  .refine((value) => !value || z.url({ protocol: /^https?$/ }).safeParse(value).success, {
+    message: "Use um link que comece com http:// ou https://.",
+  })
+  .transform((value) => value || null)
+  .nullable();
+
+export const materialInput = z.strictObject({
+  label: z.string().trim().min(1).max(200),
+  url: webLink.default(null),
+});
+
+export const materialChangesInput = z
+  .strictObject({ label: z.string().trim().min(1).max(200), url: webLink, isReady: z.boolean() })
+  .partial()
+  .refine(hasChanges, NO_CHANGES);
+
 const gradedActivityFields = {
   kind: z.enum(gradedActivityKind.enumValues),
   status: z.enum(gradedActivityStatus.enumValues),
@@ -108,6 +137,7 @@ export const recordInput = z
     workedContent: optionalText(500),
     notes: optionalText(2000),
     absentStudentIds: studentIds.default([]),
+    completesPlan: z.boolean().default(true),
     activities: z
       .array(
         z
