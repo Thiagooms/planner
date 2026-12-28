@@ -37,7 +37,7 @@ export function DeleteStudentButton({ studentId, fullName }: { studentId: string
               }}
             >
               <p>
-                O cadastro, o histórico e as monitorias de {fullName} serão apagados. Monitorias com outros alunos
+                O cadastro, o histórico, o plano e as monitorias de {fullName} serão apagados. Monitorias com outros alunos
                 continuam. Isso não pode ser desfeito.
               </p>
               {error && <FormError>{error}</FormError>}

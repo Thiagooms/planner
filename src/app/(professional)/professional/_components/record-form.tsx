@@ -8,6 +8,7 @@ import { useSubmit } from "@/components/use-submit";
 import { callApi } from "@/lib/api-client";
 import type { GradedActivity, Participant, SessionRecord } from "@/modules/professional/occurrences";
 import { ACTIVITY_KINDS, ACTIVITY_STATUSES, sessionName, toOptions } from "@/modules/professional/presentation";
+import { plannedContent } from "@/modules/professional/planned-content";
 import type { SessionFormProps } from "./end-series-form";
 
 type ActivityInput = Omit<GradedActivity, "id">;
@@ -31,7 +32,8 @@ export function RecordForm({ session, close, back }: SessionFormProps) {
   const { submit, isPending, error } = useSubmit();
   const { record, students } = session;
   const [outcome, setOutcome] = useState(record?.outcome ?? "completed");
-  const [workedContent, setWorkedContent] = useState((record ? record.workedContent : session.content) ?? "");
+  const [workedContent, setWorkedContent] = useState((record ? record.workedContent : plannedContent(session)) ?? "");
+  const [completesPlan, setCompletesPlan] = useState(true);
   const [notes, setNotes] = useState(record?.notes ?? "");
   const [absentIds, setAbsentIds] = useState(record?.outcome === "completed" ? record.absentStudentIds : []);
   const nextKey = useRef(record?.activities.length ?? 0);
@@ -54,6 +56,7 @@ export function RecordForm({ session, close, back }: SessionFormProps) {
       workedContent: isCompleted ? workedContent : null,
       notes,
       absentStudentIds: isCompleted ? absentIds : [],
+      completesPlan: completesPlan && session.planned.length > 0,
       activities: activities.map(toInput),
     });
     close();
@@ -75,6 +78,13 @@ export function RecordForm({ session, close, back }: SessionFormProps) {
           value={workedContent}
           maxLength={500}
           onChange={(event) => setWorkedContent(event.target.value)}
+        />
+      )}
+      {isCompleted && session.planned.length > 0 && (
+        <CheckField
+          label={`Concluir no plano: ${session.planned.map(({ title }) => title).join("; ")}`}
+          checked={completesPlan}
+          onChange={setCompletesPlan}
         />
       )}
       {isCompleted && students.length > 1 && (

@@ -10,6 +10,7 @@ import type { Occurrence } from "@/modules/professional/occurrences";
 import { sessionName, sessionState } from "@/modules/professional/presentation";
 import { EmptyWindow } from "./_components/empty-window";
 import { NewSessionButton } from "./_components/new-session-button";
+import { MaterialsPanel } from "./_components/materials-panel";
 import { SessionCard } from "./_components/session-card";
 
 export const metadata: Metadata = { title: "Hoje" };
@@ -31,6 +32,7 @@ export default async function TodayPage() {
   const day = await getDay(db, user.id, date);
   const active = day.slots.flatMap((slot) => (slot.status === "busy" ? [slot.session] : []));
   const sessions = [...active, ...day.cancelled].sort((a, b) => a.hour - b.hour);
+  const hasMaterials = active.some(({ materials }) => materials.length > 0);
 
   return (
     <div className="view">
@@ -40,26 +42,29 @@ export default async function TodayPage() {
           {formatDayTitle(date)}. {describeDay(sessions, hour)}
         </p>
       </header>
-      <section className="panel" aria-labelledby="sessions-title">
-        <div className="panel-header">
-          <h2 className="display panel-title" id="sessions-title">
-            Monitorias de hoje
-          </h2>
-        </div>
-        {sessions.length > 0 ? (
-          <div className="session-list">
-            {sessions.map((session) => (
-              <SessionCard key={session.ref} session={session} />
-            ))}
+      <div className={hasMaterials ? "columns" : undefined}>
+        <section className="panel" aria-labelledby="sessions-title">
+          <div className="panel-header">
+            <h2 className="display panel-title" id="sessions-title">
+              Monitorias de hoje
+            </h2>
           </div>
-        ) : (
-          <div className="message">
-            <EmptyWindow />
-            <p>Nenhuma monitoria marcada para hoje.</p>
-            <NewSessionButton />
-          </div>
-        )}
-      </section>
+          {sessions.length > 0 ? (
+            <div className="session-list">
+              {sessions.map((session) => (
+                <SessionCard key={session.ref} session={session} />
+              ))}
+            </div>
+          ) : (
+            <div className="message">
+              <EmptyWindow />
+              <p>Nenhuma monitoria marcada para hoje.</p>
+              <NewSessionButton />
+            </div>
+          )}
+        </section>
+        {hasMaterials && <MaterialsPanel title="Materiais de hoje" sessions={sessions} />}
+      </div>
     </div>
   );
 }

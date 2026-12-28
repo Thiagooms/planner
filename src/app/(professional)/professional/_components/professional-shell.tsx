@@ -1,14 +1,15 @@
 "use client";
 
 import type { ReactNode } from "react";
-import { AppShell } from "@/components/app-shell";
+import { AppShell, type Screen } from "@/components/app-shell";
 import { ToastProvider } from "@/components/toast";
 import { AgendaProvider, useAgenda } from "./agenda-provider";
 
-const SCREENS = [
-  { href: "/professional", label: "Hoje", icon: "today" as const },
-  { href: "/professional/week", label: "Semana", icon: "week" as const },
-  { href: "/professional/students", label: "Alunos", icon: "people" as const },
+const SCREENS: Screen[] = [
+  { href: "/professional", label: "Hoje", icon: "today" },
+  { href: "/professional/tomorrow", label: "Amanhã", icon: "tomorrow", onlyInMore: true },
+  { href: "/professional/week", label: "Semana", icon: "week" },
+  { href: "/professional/students", label: "Alunos", icon: "people" },
 ];
 
 const SETTINGS = { href: "/professional/settings", label: "Ajustes", icon: "settings" as const };

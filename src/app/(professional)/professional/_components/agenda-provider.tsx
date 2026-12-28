@@ -1,7 +1,7 @@
 "use client";
 
 import { createContext, useContext, useState, type ReactNode } from "react";
-import type { Occurrence } from "@/modules/professional/occurrences";
+import type { PlannedOccurrence } from "@/modules/professional/planned-content";
 import { BlockDialog } from "./block-dialog";
 import type { SlotChoice } from "./slot-picker";
 import { NewSessionDialog } from "./new-session-dialog";
@@ -9,12 +9,12 @@ import { SessionDialog } from "./session-dialog";
 
 type OpenDialog =
   | { type: "new"; slot: SlotChoice | null }
-  | { type: "session"; session: Occurrence }
+  | { type: "session"; session: PlannedOccurrence }
   | { type: "block"; date: string };
 
 type Agenda = {
   openNewSession: (slot?: SlotChoice) => void;
-  openSession: (session: Occurrence) => void;
+  openSession: (session: PlannedOccurrence) => void;
   openBlock: (date: string) => void;
 };
 

@@ -1,12 +1,13 @@
 "use client";
 
-import { useState } from "react";
+import { useState, type Dispatch, type SetStateAction } from "react";
 import { Dialog } from "@/components/dialog";
 import { FormError } from "@/components/form";
 import { useSubmit } from "@/components/use-submit";
 import { clockInSaoPaulo } from "@/lib/calendar";
 import { formatSlot } from "@/lib/date-format";
-import type { Occurrence } from "@/modules/professional/occurrences";
+import type { Material } from "@/modules/professional/occurrences";
+import type { PlannedOccurrence } from "@/modules/professional/planned-content";
 import {
   ACTIVITY_KINDS,
   ACTIVITY_STATUSES,
@@ -17,14 +18,16 @@ import {
   STATES,
 } from "@/modules/professional/presentation";
 import { EndSeriesForm } from "./end-series-form";
+import { MaterialsEditor } from "./materials-editor";
 import { RecordForm } from "./record-form";
 import { SessionEditForm } from "./session-edit-form";
 import { useSessionActions } from "./use-session-actions";
 
 type Mode = "details" | "record" | "edit" | "end";
 
-export function SessionDialog({ session, onClose }: { session: Occurrence; onClose: () => void }) {
+export function SessionDialog({ session, onClose }: { session: PlannedOccurrence; onClose: () => void }) {
   const [mode, setMode] = useState<Mode>("details");
+  const [materials, setMaterials] = useState(session.materials);
   const back = () => setMode("details");
 
   return (
@@ -34,15 +37,21 @@ export function SessionDialog({ session, onClose }: { session: Occurrence; onClo
         if (mode === "record") return <RecordForm {...props} />;
         if (mode === "edit") return <SessionEditForm {...props} />;
         if (mode === "end") return <EndSeriesForm {...props} />;
-        return <SessionDetails session={session} close={close} setMode={setMode} />;
+        return <SessionDetails {...{ session, materials, setMaterials, close, setMode }} />;
       }}
     </Dialog>
   );
 }
 
-type SessionDetailsProps = { session: Occurrence; close: () => void; setMode: (mode: Mode) => void };
+type SessionDetailsProps = {
+  session: PlannedOccurrence;
+  materials: Material[];
+  setMaterials: Dispatch<SetStateAction<Material[]>>;
+  close: () => void;
+  setMode: (mode: Mode) => void;
+};
 
-function SessionDetails({ session, close, setMode }: SessionDetailsProps) {
+function SessionDetails({ session, materials, setMaterials, close, setMode }: SessionDetailsProps) {
   const { setState, undoState } = useSessionActions();
   const { submit, error } = useSubmit();
   const state = sessionState(session);
@@ -70,7 +79,7 @@ function SessionDetails({ session, close, setMode }: SessionDetailsProps) {
             .join(", ")}
         </Detail>
       )}
-      <Detail label="Conteúdo">{sessionTopic(session)}</Detail>
+      <Detail label="Conteúdo">{describeContent(session)}</Detail>
       {record?.notes && <Detail label="Observações">{record.notes}</Detail>}
       {record && record.activities.length > 0 && (
         <Detail label="Atividades avaliativas">
@@ -78,6 +87,9 @@ function SessionDetails({ session, close, setMode }: SessionDetailsProps) {
             .map(({ kind, status }) => `${ACTIVITY_KINDS[kind]}, ${ACTIVITY_STATUSES[status].toLowerCase()}`)
             .join("; ")}
         </Detail>
+      )}
+      {state !== "cancelled" && (
+        <MaterialsEditor sessionRef={session.ref} materials={materials} setMaterials={setMaterials} />
       )}
       {state === "planned" && isFuture && (
         <p className="field-hint">O registro fica disponível no dia da monitoria.</p>
@@ -122,6 +134,18 @@ function SessionDetails({ session, close, setMode }: SessionDetailsProps) {
       {error && <FormError>{error}</FormError>}
     </div>
   );
+}
+
+function describeContent(session: PlannedOccurrence) {
+  const { record, content, planned, students } = session;
+  if (record || content || planned.length === 0) return sessionTopic(session);
+  if (students.length === 1) return `${sessionTopic(session)} (do plano do aluno)`;
+  return students
+    .map(({ id, fullName }) => {
+      const topic = planned.find(({ studentId }) => studentId === id);
+      return `${fullName}: ${topic?.title ?? "sem conteúdo no plano"}`;
+    })
+    .join("\n");
 }
 
 function Detail({ label, children }: { label: string; children: React.ReactNode }) {

@@ -8,6 +8,8 @@ export const markFirstViewShown = () => {
   hasShownFirstView = true;
 };
 
+export const focusViewTitle = () => document.querySelector<HTMLElement>("main h1")?.focus();
+
 export function ViewTitle({ children, className = "view-title" }: { children: React.ReactNode; className?: string }) {
   const title = useRef<HTMLHeadingElement>(null);
 

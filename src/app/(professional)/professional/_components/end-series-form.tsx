@@ -6,9 +6,9 @@ import { useToast } from "@/components/toast";
 import { useSubmit } from "@/components/use-submit";
 import { callApi } from "@/lib/api-client";
 import { formatDayTitle } from "@/lib/date-format";
-import type { Occurrence } from "@/modules/professional/occurrences";
+import type { PlannedOccurrence } from "@/modules/professional/planned-content";
 
-export type SessionFormProps = { session: Occurrence; close: () => void; back: () => void };
+export type SessionFormProps = { session: PlannedOccurrence; close: () => void; back: () => void };
 
 export function EndSeriesForm({ session, close, back }: SessionFormProps) {
   const router = useRouter();

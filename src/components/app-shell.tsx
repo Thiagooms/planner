@@ -9,7 +9,7 @@ import { Icon, type IconName } from "./icon";
 import { SignOutButton } from "./sign-out-button";
 import { markFirstViewShown } from "./view-title";
 
-type Screen = { href: string; label: string; icon: IconName };
+export type Screen = { href: string; label: string; icon: IconName; onlyInMore?: boolean };
 type AppShellProps = {
   userName: string;
   screens: Screen[];
@@ -33,6 +33,8 @@ const isScreenActive = (pathname: string, href: string) =>
 
 export function AppShell({ userName, screens, settings, primaryAction, children }: AppShellProps) {
   const pathname = usePathname();
+  const tabs = screens.filter(({ onlyInMore }) => !onlyInMore);
+  const otherScreens = screens.filter(({ onlyInMore }) => onlyInMore);
   const [isMoreOpen, setIsMoreOpen] = useState(false);
 
   useEffect(markFirstViewShown, []);
@@ -103,7 +105,7 @@ export function AppShell({ userName, screens, settings, primaryAction, children 
       <main className="main">{children}</main>
       <nav className="tabbar" aria-label="Atalhos">
         <ul>
-          {screens.slice(0, SCREENS_BEFORE_ACTION).map(tab)}
+          {tabs.slice(0, SCREENS_BEFORE_ACTION).map(tab)}
           {primaryAction && (
             <li>
               <button
@@ -116,7 +118,7 @@ export function AppShell({ userName, screens, settings, primaryAction, children 
               </button>
             </li>
           )}
-          {screens.slice(SCREENS_BEFORE_ACTION).map(tab)}
+          {tabs.slice(SCREENS_BEFORE_ACTION).map(tab)}
           <li>
             <button className="tab" type="button" onClick={() => setIsMoreOpen(true)}>
               <Icon name="more" />
@@ -129,7 +131,11 @@ export function AppShell({ userName, screens, settings, primaryAction, children 
         <Dialog title="Mais" onClose={() => setIsMoreOpen(false)}>
           {(close) => (
             <div className="form">
-              {settings && navLink(settings, close)}
+              <ul className="nav-list">
+                {[...otherScreens, ...(settings ? [settings] : [])].map((screen) => (
+                  <li key={screen.href}>{navLink(screen, close)}</li>
+                ))}
+              </ul>
               <p>Conta de {userName}</p>
               <SignOutButton />
             </div>

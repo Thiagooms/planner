@@ -2,14 +2,17 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { ViewTitle } from "@/components/view-title";
 import { db } from "@/db";
+import { todayInSaoPaulo } from "@/lib/calendar";
 import { formatFullDate } from "@/lib/date-format";
 import { DomainError } from "@/lib/domain-error";
 import { requireUser } from "@/modules/identity/session";
 import { getStudentHistory } from "@/modules/professional/history";
 import { idInput } from "@/modules/professional/inputs";
 import { ACTIVITY_KINDS, ACTIVITY_STATUSES, describeStudent, KINDS } from "@/modules/professional/presentation";
+import { getStudentPlan } from "@/modules/professional/plans";
 import { ActivityStatusButton } from "../../_components/activity-status-button";
 import { DeleteStudentButton } from "../../_components/delete-student-button";
+import { PlanPanel } from "../../_components/plan-panel";
 import { StudentButton } from "../../_components/student-dialog";
 
 export const metadata: Metadata = { title: "Aluno" };
@@ -31,6 +34,9 @@ export default async function StudentPage({ params }: PageProps<"/professional/s
   const user = await requireUser();
   const { student, entries } = await loadHistory(user.id, (await params).studentId);
 
+  const today = todayInSaoPaulo();
+  const plan = await getStudentPlan(db, user.id, student.id, today);
+
   return (
     <div className="view">
       <header className="view-header">
@@ -43,24 +49,27 @@ export default async function StudentPage({ params }: PageProps<"/professional/s
           <DeleteStudentButton studentId={student.id} fullName={student.fullName} />
         </div>
       </header>
-      <section className="panel" aria-labelledby="history-title">
-        <div className="panel-header">
-          <h2 className="display panel-title" id="history-title">
-            Histórico
-          </h2>
-        </div>
-        {entries.length > 0 ? (
-          <ul className="rows">
-            {entries.map((entry) => (
-              <HistoryEntry key={entry.ref} entry={entry} />
-            ))}
-          </ul>
-        ) : (
-          <div className="message">
-            <p>Nenhuma monitoria registrada. O histórico aparece depois do primeiro registro.</p>
+      <div className="columns">
+        <PlanPanel studentId={student.id} plan={plan} today={today} />
+        <section className="panel" aria-labelledby="history-title">
+          <div className="panel-header">
+            <h2 className="display panel-title" id="history-title">
+              Histórico
+            </h2>
           </div>
-        )}
-      </section>
+          {entries.length > 0 ? (
+            <ul className="rows">
+              {entries.map((entry) => (
+                <HistoryEntry key={entry.ref} entry={entry} />
+              ))}
+            </ul>
+          ) : (
+            <div className="message">
+              <p>Nenhuma monitoria registrada. O histórico aparece depois do primeiro registro.</p>
+            </div>
+          )}
+        </section>
+      </div>
     </div>
   );
 }

@@ -6,9 +6,15 @@ import { FormError, SubmitButton, TextField } from "@/components/form";
 import { useToast } from "@/components/toast";
 import { useSubmit } from "@/components/use-submit";
 import { ApiError, callApi } from "@/lib/api-client";
+import type { PlannedTopic } from "@/modules/professional/planned-content";
 import type { SessionFormProps } from "./end-series-form";
 import { SlotPicker, type SlotChoice } from "./slot-picker";
 import { StudentFields, useStudentEntries } from "./student-fields";
+
+const describePlan = (planned: PlannedTopic[]) =>
+  planned.length > 0
+    ? `Vazio, usa o plano do aluno: ${planned.map(({ title }) => title).join("; ")}. O que você escrever vale só nesta data.`
+    : undefined;
 
 export function SessionEditForm({ session, close, back }: SessionFormProps) {
   const router = useRouter();
@@ -39,6 +45,7 @@ export function SessionEditForm({ session, close, back }: SessionFormProps) {
       {session.seriesId && <p className="field-hint">A mudança vale só para esta data.</p>}
       <TextField
         label="Conteúdo"
+        hint={describePlan(session.planned)}
         value={content}
         maxLength={500}
         data-autofocus

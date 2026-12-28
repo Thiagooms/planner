@@ -4,8 +4,9 @@ import { useEffect, useRef } from "react";
 import { FormError } from "@/components/form";
 import { Icon } from "@/components/icon";
 import { useSubmit } from "@/components/use-submit";
+import { clockInSaoPaulo } from "@/lib/calendar";
 import { formatDayTitle } from "@/lib/date-format";
-import type { Occurrence } from "@/modules/professional/occurrences";
+import type { PlannedOccurrence } from "@/modules/professional/planned-content";
 import {
   kindDescription,
   KINDS,
@@ -19,7 +20,7 @@ import { useSessionActions } from "./use-session-actions";
 
 const RECORD_STATES = ["done", "absent", "cancelled"] as const;
 
-export function SessionCard({ session, showDate = false }: { session: Occurrence; showDate?: boolean }) {
+export function SessionCard({ session, showDate = false }: { session: PlannedOccurrence; showDate?: boolean }) {
   const { openSession } = useAgenda();
   const { setState } = useSessionActions();
   const { submit, isPending, error } = useSubmit();
@@ -29,6 +30,8 @@ export function SessionCard({ session, showDate = false }: { session: Occurrence
   const name = sessionName(session);
   const kind = KINDS[session.kind];
   const { label, icon } = STATES[state];
+  const isFuture = session.date > clockInSaoPaulo().date;
+  const nextStates = RECORD_STATES.filter((next) => !isFuture || next === "cancelled");
 
   useEffect(() => {
     if (shownState.current === state) return;
@@ -54,8 +57,8 @@ export function SessionCard({ session, showDate = false }: { session: Occurrence
       </div>
       <div className="session-footer" ref={footer}>
         {state === "planned" ? (
-          <div className="record-actions" role="group" aria-label={`Registrar a monitoria de ${name}`}>
-            {RECORD_STATES.map((next) => (
+          <div className="record-actions" role="group" aria-label={`Situação da monitoria de ${name}`}>
+            {nextStates.map((next) => (
               <button
                 className="button button-secondary button-compact"
                 key={next}

@@ -1249,6 +1249,12 @@ a {
   flex: 1 1 100%;
 }
 
+@container plan (max-width: 26rem) {
+  .plan-topic .button + .button .icon {
+    display: none;
+  }
+}
+
 @container plan (min-width: 26rem) {
   .plan-topic {
     flex-wrap: nowrap;
@@ -1571,6 +1577,13 @@ a {
   min-width: min(100%, 12rem);
   min-height: 3.25rem;
   cursor: pointer;
+}
+
+.todo-end {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin-inline-start: auto;
 }
 
 .todo-item:has(:checked) .check span {
