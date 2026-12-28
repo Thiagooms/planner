@@ -418,7 +418,8 @@ Cada dia é uma linha e cada horário é uma coluna, porque a janela tem poucas 
 
 - No celular aparece só o primeiro nome. O nome acessível traz dia, hora, aluno, tipo e situação completos.
 - Um horário fora da janela daquele dia fica vazio.
-- Com mais de quatro horários por dia, no celular a linha quebra de quatro em quatro e a hora passa para dentro do horário.
+- Com mais de quatro horários por dia, a linha quebra de quatro em quatro e a hora passa para dentro do horário.
+- Com o texto muito ampliado no celular, os horários ficam um embaixo do outro, também com a hora dentro, e a barra inferior mostra só os ícones.
 - O dia atual leva a etiqueta "Hoje".
 - Uma monitoria cancelada devolve o horário a livre.
 

@@ -108,7 +108,11 @@ const slotAt = (day, hour) => document.querySelector(`#pro-week .slot[data-day="
 
 function drawSlot(slot, session) {
   const place = `${slot.dataset.day}, ${slot.dataset.hour}h`;
-  slot.replaceChildren();
+  const hour = document.createElement("span");
+  hour.className = "slot-hour";
+  hour.setAttribute("aria-hidden", "true");
+  hour.textContent = `${slot.dataset.hour}h`;
+  slot.replaceChildren(hour);
   if (!session) {
     const label = document.createElement("span");
     label.textContent = "Livre";
