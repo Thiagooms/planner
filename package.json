@@ -9,6 +9,7 @@
     "lint": "eslint",
     "typecheck": "next typegen && tsc --noEmit",
     "test": "vitest run",
+    "db:migrate": "tsx scripts/migrate-remote.ts",
     "user:create": "tsx scripts/create-user.ts",
     "db:generate": "drizzle-kit generate"
   },
