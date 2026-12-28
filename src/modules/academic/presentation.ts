@@ -70,3 +70,29 @@ export function describeSchedule({ weekday, startMinute, endMinute }: ClassTime)
   const day = WEEKDAYS.find((candidate) => candidate.weekday === weekday)!.label;
   return `${day}, das ${formatTime(startMinute)} às ${formatTime(endMinute)}`;
 }
+
+const gradeFormat = new Intl.NumberFormat("pt-BR", { minimumFractionDigits: 1, maximumFractionDigits: 2 });
+export const formatGrade = (grade: number) => gradeFormat.format(grade);
+
+export function parseGrade(text: string) {
+  if (!/^\d{1,2}([.,]\d{1,2})?$/.test(text)) return null;
+  const grade = Number(text.replace(",", "."));
+  return grade <= 10 ? grade : null;
+}
+
+const FEW_ABSENCES_LEFT = 2;
+const plural = (total: number, singular: string) => `${total} ${singular}${total === 1 ? "" : "s"}`;
+
+export function summarizeAbsences(used: number, limit: number | null) {
+  if (limit === null) {
+    return { title: used === 0 ? "Nenhuma falta" : plural(used, "falta"), detail: "Sem limite informado", tone: null };
+  }
+  const left = limit - used;
+  const detail = `Usadas ${used} de ${limit}`;
+  if (left < 0) return { title: `${plural(-left, "falta")} acima do limite`, detail, tone: "danger" as const };
+  if (left === 0) return { title: "Nenhuma falta restante", detail: `${detail}. No limite`, tone: "danger" as const };
+  const title = `${plural(left, "falta")} ${left === 1 ? "restante" : "restantes"}`;
+  return left <= FEW_ABSENCES_LEFT
+    ? { title, detail: `${detail}. Perto do limite`, tone: "warning" as const }
+    : { title, detail, tone: null };
+}

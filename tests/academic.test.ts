@@ -1,6 +1,7 @@
 import { eq } from "drizzle-orm";
 import { afterAll, beforeEach, describe, expect, inject, it } from "vitest";
 import { createDatabase } from "@/db/client";
+import { addAbsence, deleteAbsence, listAbsences } from "@/modules/academic/absences";
 import { getAcademicDay, getAcademicWeek } from "@/modules/academic/agenda";
 import {
   createAssessment,
@@ -10,16 +11,20 @@ import {
   type AssessmentInput,
 } from "@/modules/academic/assessments";
 import { createCourse, deleteCourse, listCourses, updateCourse, type CourseInput } from "@/modules/academic/courses";
-import { assessmentChangesInput, assessmentInput, courseInput, semesterInput } from "@/modules/academic/inputs";
+import { averageOf, type GradedItem } from "@/modules/academic/grades";
+import { absenceInput, assessmentChangesInput, assessmentInput, courseInput, semesterInput } from "@/modules/academic/inputs";
 import {
   countdownLabel,
   describeSchedule,
+  formatGrade,
+  parseGrade,
   pickSemester,
   runwayTo,
   suggestCode,
   suggestHue,
+  summarizeAbsences,
 } from "@/modules/academic/presentation";
-import { assessments, classSchedules, courses, noClassPeriods } from "@/modules/academic/schema";
+import { absences, assessments, classSchedules, courses, noClassPeriods } from "@/modules/academic/schema";
 import {
   addNoClassPeriod,
   createSemester,
@@ -45,6 +50,7 @@ const course = (changes: Partial<CourseInput> = {}): CourseInput => ({
   professor: "Helena",
   room: "204",
   hue: "sky",
+  absenceLimit: null,
   schedules: [{ weekday: 1, startMinute: 1150, endMinute: 1250 }],
   ...changes,
 });
@@ -57,6 +63,7 @@ const assessment = (courseId: string, changes: Partial<AssessmentInput> = {}): A
   startMinute: null,
   weight: 40,
   status: "pending",
+  grade: null,
   ...changes,
 });
 const classesOn = async (date: string) => (await getAcademicDay(db, userId, date)).classes.map(({ course: { code } }) => code);
@@ -90,8 +97,9 @@ describe("semestre", () => {
   it("apaga tudo o que pertence a ele", async () => {
     await createAssessment(db, userId, assessment(await add()));
     await addNoClassPeriod(db, userId, semesterId, { startsOn: MONDAY, endsOn: MONDAY, reason: null });
+    await addAbsence(db, userId, (await listCourses(db, userId, [semesterId]))[0].id, { date: MONDAY, classCount: 1 }, TUESDAY);
     await deleteSemester(db, userId, semesterId);
-    for (const table of [courses, classSchedules, assessments, noClassPeriods]) {
+    for (const table of [absences, courses, classSchedules, assessments, noClassPeriods]) {
       expect(await db.$count(table, eq(table.userId, userId))).toBe(0);
     }
   });
@@ -173,11 +181,81 @@ describe("avaliações", () => {
   });
 });
 
+describe("notas", () => {
+  const read = async () => (await listAssessments(db, userId, { semesterId }))[0];
+
+  it("dar nota conclui a avaliação, e reabrir exige apagar a nota", async () => {
+    const { id } = await createAssessment(db, userId, assessment(await add()));
+    await updateAssessment(db, userId, id, { grade: 7.85 });
+    expect(await read()).toMatchObject({ grade: 7.85, status: "completed" });
+    await expect(updateAssessment(db, userId, id, { status: "pending" })).rejects.toMatchObject({
+      code: "assessment_graded",
+    });
+    await updateAssessment(db, userId, id, { grade: null });
+    expect(await read()).toMatchObject({ grade: null, status: "completed" });
+    await updateAssessment(db, userId, id, { status: "pending" });
+    expect(await read()).toMatchObject({ status: "pending" });
+  });
+
+  it("nota zero é nota, inclusive ao criar", async () => {
+    await createAssessment(db, userId, assessment(await add(), { grade: 0 }));
+    expect(await read()).toMatchObject({ grade: 0, status: "completed" });
+  });
+
+  it("calcula a média só com as avaliações que têm nota", () => {
+    const item = (grade: number | null, weight: number | null, title = "P"): GradedItem => ({ title, grade, weight });
+    expect(averageOf([])).toEqual({ kind: "none", graded: 0 });
+    expect(averageOf([item(null, 40)])).toEqual({ kind: "none", graded: 0 });
+    expect(averageOf([item(8, 40), item(6, 60), item(null, null)])).toEqual({ kind: "weighted", graded: 2, value: 6.8 });
+    expect(averageOf([item(0, 50), item(10, 50)])).toMatchObject({ value: 5 });
+    expect(averageOf([item(7, null), item(8, null), item(8, null)])).toEqual({ kind: "simple", graded: 3, value: 7.67 });
+    expect(averageOf([item(8, 40), item(6, null, "Ensaio")])).toEqual({
+      kind: "missing_weight",
+      graded: 2,
+      titles: ["Ensaio"],
+    });
+  });
+});
+
+describe("faltas", () => {
+  it("registra uma vez por dia, dentro do semestre e sem futuro", async () => {
+    const id = await add({ absenceLimit: 8 });
+    const register = (date: string, classCount = 1, today = NEXT_MONDAY) =>
+      addAbsence(db, userId, id, { date, classCount }, today);
+    const first = await register(MONDAY, 2);
+    await register(NEXT_MONDAY);
+    await expect(register(MONDAY)).rejects.toMatchObject({ code: "absence_exists" });
+    await expect(register("2026-03-10")).rejects.toMatchObject({ code: "absence_in_future" });
+    await expect(register("2026-03-01")).rejects.toMatchObject({ code: "outside_semester" });
+    await expect(register("2026-07-11", 1, "2026-08-01")).rejects.toMatchObject({ code: "outside_semester" });
+    expect((await listAbsences(db, userId, semesterId)).map(({ date, classCount }) => [date, classCount])).toEqual([
+      [NEXT_MONDAY, 1],
+      [MONDAY, 2],
+    ]);
+    await deleteAbsence(db, userId, first.id);
+    expect(await listAbsences(db, userId, semesterId)).toHaveLength(1);
+  });
+
+  it("avisa com duas restantes ou menos", () => {
+    const tones = [5, 6, 7, 8, 9].map((used) => summarizeAbsences(used, 8));
+    expect(tones.map(({ tone }) => tone)).toEqual([null, "warning", "warning", "danger", "danger"]);
+    expect(tones.map(({ title }) => title)).toEqual([
+      "3 faltas restantes",
+      "2 faltas restantes",
+      "1 falta restante",
+      "Nenhuma falta restante",
+      "1 falta acima do limite",
+    ]);
+    expect(summarizeAbsences(3, null)).toEqual({ title: "3 faltas", detail: "Sem limite informado", tone: null });
+  });
+});
+
 describe("isolamento entre usuários", () => {
   it("não lê nem altera dados de outra pessoa", async () => {
     const courseId = await add();
     const { id: assessmentId } = await createAssessment(db, userId, assessment(courseId));
     const period = await addNoClassPeriod(db, userId, semesterId, { startsOn: MONDAY, endsOn: MONDAY, reason: null });
+    const absence = await addAbsence(db, userId, courseId, { date: MONDAY, classCount: 1 }, TUESDAY);
     const stranger = await createTeacher(db);
     const attempts = [
       updateSemester(db, stranger, semesterId, TERM),
@@ -190,6 +268,8 @@ describe("isolamento entre usuários", () => {
       createAssessment(db, stranger, assessment(courseId)),
       updateAssessment(db, stranger, assessmentId, { status: "completed" }),
       deleteAssessment(db, stranger, assessmentId),
+      addAbsence(db, stranger, courseId, { date: MONDAY, classCount: 1 }, TUESDAY),
+      deleteAbsence(db, stranger, absence.id),
     ];
     for (const attempt of await Promise.allSettled(attempts)) {
       expect(attempt).toMatchObject({ status: "rejected", reason: NOT_FOUND });
@@ -197,6 +277,7 @@ describe("isolamento entre usuários", () => {
     expect(await listSemesters(db, stranger)).toEqual([]);
     expect(await listCourses(db, stranger, [semesterId])).toEqual([]);
     expect(await listAssessments(db, stranger, {})).toEqual([]);
+    expect(await listAbsences(db, stranger, semesterId)).toEqual([]);
     expect(await getAcademicDay(db, stranger, MONDAY)).toMatchObject({ classes: [], assessments: [], noClass: null });
 
     const own = await createSemester(db, stranger, TERM);
@@ -224,6 +305,12 @@ describe("entradas", () => {
     const exam = { courseId: crypto.randomUUID(), kind: "exam", title: "P1", date: TUESDAY };
     expect(assessmentInput.parse(exam)).toMatchObject({ weight: null, startMinute: null, status: "pending" });
     expect([0, 101, 1.5].map((weight) => assessmentInput.safeParse({ ...exam, weight }).success)).toEqual([false, false, false]);
+    const acceptsGrade = (grade: number) => assessmentChangesInput.safeParse({ grade }).success;
+    expect([0, 7.85, 0.07, 10].every(acceptsGrade)).toBe(true);
+    expect([-1, 10.01, 7.855].some(acceptsGrade)).toBe(false);
+    expect(absenceInput.parse({ date: TUESDAY })).toEqual({ date: TUESDAY, classCount: 1 });
+    expect([0, 11].some((classCount) => absenceInput.safeParse({ date: TUESDAY, classCount }).success)).toBe(false);
+    expect(courseInput.safeParse({ ...base, absenceLimit: 0 }).success).toBe(false);
     expect(assessmentChangesInput.safeParse({}).success).toBe(false);
     expect(assessmentChangesInput.parse({ status: "completed" })).toEqual({ status: "completed" });
   });
@@ -246,6 +333,12 @@ describe("apresentação", () => {
     expect(runwayTo(NEXT_MONDAY, TUESDAY)).toHaveLength(7);
     expect(runwayTo(NEXT_MONDAY, TUESDAY)[0]).toBe(TUESDAY);
     expect(runwayTo("2026-03-10", TUESDAY)).toEqual([]);
+  });
+
+  it("lê e escreve notas com vírgula", () => {
+    expect(["7,85", "7.5", "10", "0"].map(parseGrade)).toEqual([7.85, 7.5, 10, 0]);
+    expect(["", "10,1", "11", "7,855", "-1", "a"].map(parseGrade)).toEqual([null, null, null, null, null, null]);
+    expect([7, 7.85, 10].map(formatGrade)).toEqual(["7,0", "7,85", "10,0"]);
   });
 
   it("sugere sigla e cor livres e descreve os horários", () => {

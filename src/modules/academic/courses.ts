@@ -13,6 +13,7 @@ export type CourseInput = {
   professor: string | null;
   room: string | null;
   hue: CourseHue;
+  absenceLimit: number | null;
   schedules: ClassTime[];
 };
 export type Course = CourseInput & { id: string; semesterId: string };
@@ -30,6 +31,7 @@ export async function listCourses(db: Queryable, userId: string, semesterIds: st
       professor: courses.professor,
       room: courses.room,
       hue: courses.hue,
+      absenceLimit: courses.absenceLimit,
     })
     .from(courses)
     .where(and(eq(courses.userId, userId), inArray(courses.semesterId, semesterIds)))

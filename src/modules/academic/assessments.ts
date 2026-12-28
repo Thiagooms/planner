@@ -1,7 +1,8 @@
 import { and, asc, eq, gte, lte, sql } from "drizzle-orm";
-import type { Queryable } from "@/db/client";
+import type { Database, Queryable } from "@/db/client";
 import type { IsoDate } from "@/lib/calendar";
 import { DomainError } from "@/lib/domain-error";
+import { withUserLock } from "@/modules/identity/user-lock";
 import { requireCourse, type CourseHue } from "./courses";
 import { assessments, courses } from "./schema";
 
@@ -13,6 +14,7 @@ export type AssessmentInput = {
   startMinute: number | null;
   weight: number | null;
   status: (typeof assessments.$inferSelect)["status"];
+  grade: number | null;
 };
 export type CourseLabel = { name: string; code: string; hue: CourseHue };
 export type Assessment = AssessmentInput & { id: string; course: CourseLabel };
@@ -42,6 +44,7 @@ export function listAssessments(
       startMinute: assessments.startMinute,
       weight: assessments.weight,
       status: assessments.status,
+      grade: assessments.grade,
       course: { name: courses.name, code: courses.code, hue: courses.hue },
     })
     .from(assessments)
@@ -66,25 +69,30 @@ export async function createAssessment(
   await requireCourse(db, userId, input.courseId);
   const [assessment] = await db
     .insert(assessments)
-    .values({ ...input, userId })
+    .values({ ...withGradeStatus(input), userId })
     .returning({ id: assessments.id });
   return assessment;
 }
 
-export async function updateAssessment(
-  db: Queryable,
+export function updateAssessment(
+  db: Database,
   userId: string,
   assessmentId: string,
   changes: Partial<AssessmentInput>,
 ): Promise<{ id: string }> {
-  if (changes.courseId) await requireCourse(db, userId, changes.courseId);
-  const [assessment] = await db
-    .update(assessments)
-    .set(changes)
-    .where(ownAssessment(userId, assessmentId))
-    .returning({ id: assessments.id });
-  if (!assessment) throw assessmentNotFound();
-  return assessment;
+  return withUserLock(db, userId, async (tx) => {
+    if (changes.courseId) await requireCourse(tx, userId, changes.courseId);
+    const [current] = await tx
+      .select({ grade: assessments.grade })
+      .from(assessments)
+      .where(ownAssessment(userId, assessmentId));
+    if (!current) throw assessmentNotFound();
+    if (changes.status === "pending" && changes.grade === undefined && current.grade !== null) {
+      throw new DomainError("assessment_graded", "Esta avaliação tem nota. Apague a nota antes de reabrir.");
+    }
+    await tx.update(assessments).set(withGradeStatus(changes)).where(ownAssessment(userId, assessmentId));
+    return { id: assessmentId };
+  });
 }
 
 export async function deleteAssessment(db: Queryable, userId: string, assessmentId: string) {
@@ -94,3 +102,6 @@ export async function deleteAssessment(db: Queryable, userId: string, assessment
     .returning({ id: assessments.id });
   if (deleted.length === 0) throw assessmentNotFound();
 }
+
+const withGradeStatus = <Changes extends Partial<AssessmentInput>>(changes: Changes): Changes =>
+  typeof changes.grade === "number" ? { ...changes, status: "completed" } : changes;

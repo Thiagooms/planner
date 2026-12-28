@@ -159,6 +159,14 @@ describe("API do módulo profissional", () => {
     const assessmentId = await idOf(await assessments.POST(request("POST", exam), context({})));
     const done = assessment.PATCH(request("PATCH", { status: "completed" }), context({ assessmentId }));
     expect((await done).status).toBe(200);
+    const [courseAbsences, absence] = await Promise.all([
+      import("@/app/api/academic/courses/[courseId]/absences/route"),
+      import("@/app/api/academic/absences/[absenceId]/route"),
+    ]);
+    const missed = { date: "2026-03-02", classCount: 2 };
+    const absenceId = await idOf(await courseAbsences.POST(request("POST", missed), context({ courseId })));
+    expect((await courseAbsences.POST(request("POST", missed), context({ courseId }))).status).toBe(409);
+    expect((await absence.DELETE(request("DELETE"), context({ absenceId }))).status).toBe(204);
     expect((await assessment.DELETE(request("DELETE"), context({ assessmentId }))).status).toBe(204);
     expect((await course.DELETE(request("DELETE"), context({ courseId }))).status).toBe(204);
     expect((await semester.DELETE(request("DELETE"), context({ semesterId }))).status).toBe(204);

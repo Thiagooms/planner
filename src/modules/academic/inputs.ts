@@ -38,6 +38,7 @@ export const courseInput = z.strictObject({
   professor: optionalText(120),
   room: optionalText(60),
   hue: z.enum(courseHue.enumValues),
+  absenceLimit: z.int().min(1).max(200).nullable().default(null),
   schedules: z
     .array(
       z
@@ -57,14 +58,18 @@ const assessmentFields = z.strictObject({
   startMinute: minute.nullable(),
   weight: z.int().min(1).max(100).nullable(),
   status: z.enum(assessmentStatus.enumValues),
+  grade: z.number().min(0).max(10).multipleOf(0.01).nullable(),
 });
 
 export const assessmentInput = assessmentFields.extend({
   startMinute: assessmentFields.shape.startMinute.default(null),
   weight: assessmentFields.shape.weight.default(null),
   status: assessmentFields.shape.status.default("pending"),
+  grade: assessmentFields.shape.grade.default(null),
 });
 
 export const assessmentChangesInput = assessmentFields
   .partial()
   .refine((changes) => Object.keys(changes).length > 0, "Informe pelo menos uma alteração.");
+
+export const absenceInput = z.strictObject({ date: isoDate, classCount: z.int().min(1).max(10).default(1) });

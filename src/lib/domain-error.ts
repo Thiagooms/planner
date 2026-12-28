@@ -13,7 +13,10 @@ export type DomainErrorCode =
   | "nothing_to_push"
   | "semester_overlap"
   | "outside_semester"
-  | "code_taken";
+  | "code_taken"
+  | "assessment_graded"
+  | "absence_in_future"
+  | "absence_exists";
 
 export class DomainError extends Error {
   constructor(

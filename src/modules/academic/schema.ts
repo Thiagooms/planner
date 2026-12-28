@@ -4,6 +4,7 @@ import {
   date,
   foreignKey,
   index,
+  numeric,
   pgSchema,
   smallint,
   text,
@@ -76,9 +77,11 @@ export const courses = academicSchema.table(
     professor: text("professor"),
     room: text("room"),
     hue: courseHue("hue").notNull(),
+    absenceLimit: smallint("absence_limit"),
     createdAt: createdAt(),
   },
   (table) => [
+    check("courses_absence_limit_check", sql`${table.absenceLimit} between 1 and 200`),
     unique("courses_semester_code_key").on(table.semesterId, table.code),
     unique("courses_id_user_key").on(table.id, table.userId),
     foreignKey({
@@ -126,15 +129,39 @@ export const assessments = academicSchema.table(
     startMinute: smallint("start_minute"),
     weight: smallint("weight"),
     status: assessmentStatus("status").notNull().default("pending"),
+    grade: numeric("grade", { precision: 4, scale: 2, mode: "number" }),
     createdAt: createdAt(),
   },
   (table) => [
     index("assessments_user_date_idx").on(table.userId, table.date),
     index("assessments_course_idx").on(table.courseId),
     check("assessments_minute_check", sql`${table.startMinute} between 0 and 1439`),
+    check("assessments_grade_check", sql`${table.grade} between 0 and 10`),
+    check("assessments_graded_check", sql`${table.grade} is null or ${table.status} = 'completed'`),
     check("assessments_weight_check", sql`${table.weight} between 1 and 100`),
     foreignKey({
       name: "assessments_course_fk",
+      columns: [table.courseId, table.userId],
+      foreignColumns: [courses.id, courses.userId],
+    }).onDelete("cascade"),
+  ],
+);
+
+export const absences = academicSchema.table(
+  "absences",
+  {
+    id: id(),
+    userId: userId(),
+    courseId: uuid("course_id").notNull(),
+    date: date("date", { mode: "string" }).notNull(),
+    classCount: smallint("class_count").notNull(),
+    createdAt: createdAt(),
+  },
+  (table) => [
+    unique("absences_course_date_key").on(table.courseId, table.date),
+    check("absences_class_count_check", sql`${table.classCount} between 1 and 10`),
+    foreignKey({
+      name: "absences_course_fk",
       columns: [table.courseId, table.userId],
       foreignColumns: [courses.id, courses.userId],
     }).onDelete("cascade"),
