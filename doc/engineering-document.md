@@ -204,6 +204,7 @@ Tecnologias escolhidas:
 | Parte | Escolha | Motivo |
 | --- | --- | --- |
 | Interface e API | Next.js com Tailwind | Um projeto só, com publicação direta na Vercel |
+| Conexão com o Neon | Compartilhada no site e direta nas migrações, sempre com verificação completa do certificado | O site abre muitas conexões curtas, e as migrações [exigem a conexão direta](https://neon.com/docs/connect/connection-pooling) |
 | Banco | Drizzle | Suporta os três schemas e as chaves compostas, com migrações em SQL que podem ser revisadas |
 | Login | Better Auth, com e-mail e senha | Mantém contas e sessões no próprio banco, sem serviço externo |
 | Testes | Vitest, com um Postgres temporário | Verifica as regras no banco real |
@@ -306,7 +307,7 @@ erDiagram
 
 ## 9. Ordem de construção
 
-Cada etapa entrega algo utilizável. A publicação na Vercel e no Neon é feita à parte, antes do primeiro uso pelo professor.
+Cada etapa entrega algo utilizável. A publicação na Vercel e no Neon é feita à parte, antes do primeiro uso pelo professor, conforme o [roteiro de publicação](deployment.md).
 
 1. **Fundação**: login, troca de módulo e banco com os três schemas. COM-01 a COM-03.
 2. **Agenda de monitorias**: cadastro de aluno, janela, monitorias, bloqueios, Hoje e Semana. PRO-01 a PRO-08, PRO-11 e PRO-16.
