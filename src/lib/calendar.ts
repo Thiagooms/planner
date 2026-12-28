@@ -30,3 +30,10 @@ export function weekOf(date: IsoDate): IsoDate[] {
   const monday = addDays(date, -((weekdayOf(date) + 6) % DAYS_IN_WEEK));
   return Array.from({ length: DAYS_IN_WEEK }, (_, offset) => addDays(monday, offset));
 }
+
+const localHourFormat = new Intl.DateTimeFormat("en-GB", { timeZone: TIME_ZONE, hour: "2-digit", hourCycle: "h23" });
+
+export const clockInSaoPaulo = (now = new Date()) => ({
+  date: todayInSaoPaulo(now),
+  hour: Number(localHourFormat.format(now)),
+});
