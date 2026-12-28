@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { isIsoDate } from "@/lib/calendar";
-import { sessionKind } from "./schema";
+import { gradedActivityKind, gradedActivityStatus, recordOutcome, sessionKind } from "./schema";
 
 const isoDate = z
   .string()
@@ -89,3 +89,35 @@ export const seriesInput = z
   .refine(({ startDate, endDate }) => endDate === null || startDate <= endDate, "O fim precisa ser depois do início.");
 
 export const seriesEndInput = z.strictObject({ fromDate: isoDate });
+
+const gradedActivityFields = {
+  kind: z.enum(gradedActivityKind.enumValues),
+  status: z.enum(gradedActivityStatus.enumValues),
+  supportScore: optionalText(40),
+  notes: optionalText(500),
+};
+
+export const gradedActivityChangesInput = z
+  .strictObject(gradedActivityFields)
+  .partial()
+  .refine(hasChanges, NO_CHANGES);
+
+export const recordInput = z
+  .strictObject({
+    outcome: z.enum(recordOutcome.enumValues),
+    workedContent: optionalText(500),
+    notes: optionalText(2000),
+    absentStudentIds: studentIds.default([]),
+    activities: z
+      .array(
+        z
+          .strictObject({ studentId: z.uuid(), ...gradedActivityFields })
+          .transform(({ supportScore = null, notes = null, ...activity }) => ({ ...activity, supportScore, notes })),
+      )
+      .max(20)
+      .default([]),
+  })
+  .refine(({ outcome, workedContent }) => outcome === "completed" || !workedContent, {
+    path: ["workedContent"],
+    message: "Uma falta não tem conteúdo trabalhado.",
+  });

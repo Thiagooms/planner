@@ -9,7 +9,11 @@ z.config(pt());
 type RouteContext<Params> = { params: Promise<Params> };
 type Handler<Params> = (input: { request: Request; params: Params; userId: string }) => Promise<unknown>;
 
-const STATUS_BY_CODE: Partial<Record<DomainErrorCode, number>> = { not_found: 404, participant_required: 422 };
+const STATUS_BY_CODE: Partial<Record<DomainErrorCode, number>> = {
+  not_found: 404,
+  participant_required: 422,
+  invalid_attendance: 422,
+};
 
 export function apiRoute<Params = object>(handler: Handler<Params>, successStatus = 200) {
   return async (request: Request, context: RouteContext<Params>) => {

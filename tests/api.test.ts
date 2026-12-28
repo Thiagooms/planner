@@ -18,6 +18,9 @@ const load = () =>
     import("@/app/api/professional/sessions/[ref]/route"),
     import("@/app/api/professional/agenda/week/route"),
     import("@/app/api/professional/blocks/route"),
+    import("@/app/api/professional/sessions/[ref]/record/route"),
+    import("@/app/api/professional/graded-activities/[activityId]/route"),
+    import("@/app/api/professional/students/[studentId]/history/route"),
   ]);
 
 const db: Database = createDatabase(inject("databaseUrl"));
@@ -54,6 +57,30 @@ describe("API do módulo profissional", () => {
 
     const { data } = await (await week.GET(request("GET", undefined, "?date=2026-03-03"), context({}))).json();
     expect(data[1].slots[0]).toMatchObject({ status: "busy", session: { students: [{ fullName: "Ana Fictícia" }] } });
+  });
+
+  it("registra a monitoria e mostra o histórico", async () => {
+    const [studentsRoute, , sessions, , , , record, activity, history] = routes;
+    const create = async (response: Promise<Response>) => (await (await response).json()).data;
+    const student = await create(studentsRoute.POST(request("POST", { fullName: "Ana Fictícia" }), context({})));
+    const body = { date: "2026-03-03", hour: 16, kind: "makeup", studentIds: [student.id], content: "Past simple" };
+    const { ref } = await create(sessions.POST(request("POST", body), context({})));
+
+    const put = (input: object) => record.PUT(request("PUT", input), context({ ref }));
+    expect((await put({ outcome: "missed", workedContent: "Algo" })).status).toBe(422);
+    expect((await put({ outcome: "completed", absentStudentIds: [student.id] })).status).toBe(422);
+    const activities = [{ studentId: student.id, kind: "exam", status: "pending" }];
+    const saved = await create(put({ outcome: "completed", activities }));
+    const activityId = saved.record.activities[0].id;
+    const change = request("PATCH", { status: "delivered", supportScore: "8" });
+    expect((await activity.PATCH(change, context({ activityId }))).status).toBe(200);
+
+    const { data } = await (await history.GET(request("GET"), context({ studentId: student.id }))).json();
+    expect(data.student.fullName).toBe("Ana Fictícia");
+    expect(data.entries).toMatchObject([
+      { ref, workedContent: "Past simple", activities: [{ status: "delivered", supportScore: "8" }] },
+    ]);
+    expect((await record.DELETE(request("DELETE"), context({ ref }))).status).toBe(204);
   });
 
   it("responde 401 sem sessão", async () => {
