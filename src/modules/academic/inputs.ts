@@ -72,4 +72,23 @@ export const assessmentChangesInput = assessmentFields
   .partial()
   .refine((changes) => Object.keys(changes).length > 0, "Informe pelo menos uma alteração.");
 
+const studyBlockFields = z.strictObject({
+  courseId: z.uuid(),
+  assessmentId: z.uuid().nullable(),
+  date: isoDate,
+  startMinute: minute,
+  endMinute: minute,
+});
+
+export const studyBlockInput = studyBlockFields
+  .extend({ assessmentId: studyBlockFields.shape.assessmentId.default(null) })
+  .refine(({ startMinute, endMinute }) => startMinute < endMinute, {
+    message: "O fim precisa ser depois do início.",
+    path: ["endMinute"],
+  });
+
+export const studyBlockChangesInput = studyBlockFields
+  .partial()
+  .refine((changes) => Object.keys(changes).length > 0, "Informe pelo menos uma alteração.");
+
 export const absenceInput = z.strictObject({ date: isoDate, classCount: z.int().min(1).max(10).default(1) });

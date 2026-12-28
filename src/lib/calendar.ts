@@ -31,6 +31,19 @@ export function weekOf(date: IsoDate): IsoDate[] {
   return Array.from({ length: DAYS_IN_WEEK }, (_, offset) => addDays(monday, offset));
 }
 
+export const firstOfMonth = (date: IsoDate): IsoDate => `${date.slice(0, 7)}-01`;
+
+export function shiftMonth(date: IsoDate, months: number): IsoDate {
+  const [year, month] = date.split("-").map(Number);
+  return new Date(Date.UTC(year, month - 1 + months, 1)).toISOString().slice(0, 10);
+}
+
+export function monthGridOf(date: IsoDate): IsoDate[] {
+  const [start] = weekOf(firstOfMonth(date));
+  const end = weekOf(addDays(shiftMonth(date, 1), -1))[DAYS_IN_WEEK - 1];
+  return Array.from({ length: daysBetween(start, end) + 1 }, (_, offset) => addDays(start, offset));
+}
+
 const localHourFormat = new Intl.DateTimeFormat("en-GB", { timeZone: TIME_ZONE, hour: "2-digit", hourCycle: "h23" });
 
 export const clockInSaoPaulo = (now = new Date()) => ({

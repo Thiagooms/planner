@@ -4,7 +4,7 @@ import type { IsoDate } from "@/lib/calendar";
 import { DomainError } from "@/lib/domain-error";
 import { withUserLock } from "@/modules/identity/user-lock";
 import { requireCourse, type CourseHue } from "./courses";
-import { assessments, courses } from "./schema";
+import { assessments, courses, studyBlocks } from "./schema";
 
 export type AssessmentInput = {
   courseId: string;
@@ -95,12 +95,24 @@ export function updateAssessment(
   });
 }
 
-export async function deleteAssessment(db: Queryable, userId: string, assessmentId: string) {
-  const deleted = await db
-    .delete(assessments)
-    .where(ownAssessment(userId, assessmentId))
-    .returning({ id: assessments.id });
-  if (deleted.length === 0) throw assessmentNotFound();
+export function deleteAssessment(
+  db: Database,
+  userId: string,
+  assessmentId: string,
+): Promise<{ studyBlockIds: string[] }> {
+  return withUserLock(db, userId, async (tx) => {
+    const unlinked = await tx
+      .update(studyBlocks)
+      .set({ assessmentId: null })
+      .where(and(eq(studyBlocks.userId, userId), eq(studyBlocks.assessmentId, assessmentId)))
+      .returning({ id: studyBlocks.id });
+    const deleted = await tx
+      .delete(assessments)
+      .where(ownAssessment(userId, assessmentId))
+      .returning({ id: assessments.id });
+    if (deleted.length === 0) throw assessmentNotFound();
+    return { studyBlockIds: unlinked.map(({ id }) => id) };
+  });
 }
 
 const withGradeStatus = <Changes extends Partial<AssessmentInput>>(changes: Changes): Changes =>

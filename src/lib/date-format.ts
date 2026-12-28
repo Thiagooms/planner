@@ -13,12 +13,14 @@ const shortDate = formatter({ day: "numeric", month: "short" });
 const shortDateWithYear = formatter({ day: "numeric", month: "short", year: "numeric" });
 const longDate = formatter({ day: "numeric", month: "long" });
 const dayOfMonth = formatter({ day: "numeric" });
+const monthWithYear = formatter({ month: "long", year: "numeric" });
 
 const withoutPreposition = (text: string) => text.replaceAll(" de ", " ");
 
 export const formatWeekday = (date: IsoDate) => capitalize(weekdayName(date).replace("-feira", ""));
 export const formatShortDate = (date: IsoDate) => withoutPreposition(shortDate(date));
 export const formatFullDate = (date: IsoDate) => withoutPreposition(shortDateWithYear(date));
+export const formatMonthTitle = (date: IsoDate) => capitalize(monthWithYear(date));
 export const formatDayChoice = (date: IsoDate) => `${capitalize(shortWeekdayName(date))} ${dayOfMonth(date)}`;
 export const formatDayTitle = (date: IsoDate) => `${formatWeekday(date)}, ${longDate(date)}`;
 export const formatSlot = (date: IsoDate, hour: number) => `${formatWeekday(date)}, ${formatShortDate(date)}, ${hour}h`;

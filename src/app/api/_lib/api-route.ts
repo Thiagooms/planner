@@ -13,6 +13,7 @@ const STATUS_BY_CODE: Partial<Record<DomainErrorCode, number>> = {
   not_found: 404,
   participant_required: 422,
   invalid_attendance: 422,
+  invalid_time: 422,
 };
 
 export function apiRoute<Params = object>(handler: Handler<Params>, successStatus = 200) {

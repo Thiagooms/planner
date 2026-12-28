@@ -16,7 +16,10 @@ export type DomainErrorCode =
   | "code_taken"
   | "assessment_graded"
   | "absence_in_future"
-  | "absence_exists";
+  | "absence_exists"
+  | "already_restored"
+  | "invalid_time"
+  | "study_overlap";
 
 export class DomainError extends Error {
   constructor(

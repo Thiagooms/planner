@@ -133,6 +133,7 @@ export const assessments = academicSchema.table(
     createdAt: createdAt(),
   },
   (table) => [
+    unique("assessments_id_course_user_key").on(table.id, table.courseId, table.userId),
     index("assessments_user_date_idx").on(table.userId, table.date),
     index("assessments_course_idx").on(table.courseId),
     check("assessments_minute_check", sql`${table.startMinute} between 0 and 1439`),
@@ -165,6 +166,39 @@ export const absences = academicSchema.table(
       columns: [table.courseId, table.userId],
       foreignColumns: [courses.id, courses.userId],
     }).onDelete("cascade"),
+  ],
+);
+
+export const studyBlocks = academicSchema.table(
+  "study_blocks",
+  {
+    id: id(),
+    userId: userId(),
+    courseId: uuid("course_id").notNull(),
+    assessmentId: uuid("assessment_id"),
+    date: date("date", { mode: "string" }).notNull(),
+    startMinute: smallint("start_minute").notNull(),
+    endMinute: smallint("end_minute").notNull(),
+    createdAt: createdAt(),
+  },
+  (table) => [
+    index("study_blocks_user_date_idx").on(table.userId, table.date),
+    index("study_blocks_course_idx").on(table.courseId),
+    index("study_blocks_assessment_idx").on(table.assessmentId),
+    check(
+      "study_blocks_minutes_check",
+      sql`${table.startMinute} >= 0 and ${table.endMinute} < 1440 and ${table.startMinute} < ${table.endMinute}`,
+    ),
+    foreignKey({
+      name: "study_blocks_course_fk",
+      columns: [table.courseId, table.userId],
+      foreignColumns: [courses.id, courses.userId],
+    }).onDelete("cascade"),
+    foreignKey({
+      name: "study_blocks_assessment_fk",
+      columns: [table.assessmentId, table.courseId, table.userId],
+      foreignColumns: [assessments.id, assessments.courseId, assessments.userId],
+    }).onUpdate("cascade"),
   ],
 );
 

@@ -1,9 +1,10 @@
 import { and, asc, eq, gte, lte } from "drizzle-orm";
 import type { Database } from "@/db/client";
-import { weekdayOf, weekOf, type IsoDate } from "@/lib/calendar";
+import { monthGridOf, weekdayOf, weekOf, type IsoDate } from "@/lib/calendar";
 import { listAssessments, type Assessment, type CourseLabel } from "./assessments";
 import { listCourses, type Course } from "./courses";
 import { noClassPeriods, semesters } from "./schema";
+import { listStudyBlocks, type StudyBlock } from "./study-blocks";
 
 export type ClassMeeting = {
   courseId: string;
@@ -17,6 +18,7 @@ export type AcademicDay = {
   noClass: { reason: string | null } | null;
   classes: ClassMeeting[];
   assessments: Assessment[];
+  studyBlocks: StudyBlock[];
 };
 
 export async function getAcademicDay(db: Database, userId: string, date: IsoDate) {
@@ -25,6 +27,8 @@ export async function getAcademicDay(db: Database, userId: string, date: IsoDate
 }
 
 export const getAcademicWeek = (db: Database, userId: string, date: IsoDate) => getDays(db, userId, weekOf(date));
+
+export const getAcademicMonth = (db: Database, userId: string, date: IsoDate) => getDays(db, userId, monthGridOf(date));
 
 function getDays(db: Database, userId: string, dates: IsoDate[]): Promise<AcademicDay[]> {
   const [from, to] = [dates[0], dates[dates.length - 1]];
@@ -46,6 +50,7 @@ function getDays(db: Database, userId: string, dates: IsoDate[]): Promise<Academ
         .orderBy(asc(noClassPeriods.startsOn));
       const courses = await listCourses(tx, userId, terms.map(({ id }) => id));
       const assessments = await listAssessments(tx, userId, { from, to });
+      const studyBlocks = await listStudyBlocks(tx, userId, { from, to });
 
       return dates.map((date) => {
         const covers = ({ startsOn, endsOn }: { startsOn: IsoDate; endsOn: IsoDate }) =>
@@ -58,6 +63,7 @@ function getDays(db: Database, userId: string, dates: IsoDate[]): Promise<Academ
           noClass: period ? { reason: period.reason } : null,
           classes: classesOn(attended, weekdayOf(date)),
           assessments: assessments.filter((assessment) => assessment.date === date),
+          studyBlocks: studyBlocks.filter((block) => block.date === date),
         };
       });
     },
