@@ -7,7 +7,10 @@ import { NewTodoDialog } from "@/components/todo-list";
 
 const SCREENS: Screen[] = [
   { href: "/academic", label: "Hoje", icon: "today" },
-  { href: "/academic/todos", label: "Afazeres", icon: "todo" },
+  { href: "/academic/week", label: "Semana", icon: "week" },
+  { href: "/academic/courses", label: "Disciplinas", icon: "courses" },
+  { href: "/academic/assessments", label: "Avaliações", icon: "exam", onlyInMore: true },
+  { href: "/academic/todos", label: "Afazeres", icon: "todo", onlyInMore: true },
   { href: "/academic/notes", label: "Notas livres", icon: "note", onlyInMore: true },
 ];
 

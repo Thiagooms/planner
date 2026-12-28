@@ -5,13 +5,16 @@ import { errorMessage } from "@/lib/api-client";
 import { FormError } from "./form";
 
 type ToggleItemProps = {
+  id?: string;
   label: string;
   checked: boolean;
   onToggle: (checked: boolean) => Promise<void>;
+  lead?: ReactNode;
+  detail?: string;
   children?: ReactNode;
 };
 
-export function ToggleItem({ label, checked, onToggle, children }: ToggleItemProps) {
+export function ToggleItem({ id, label, checked, onToggle, lead, detail, children }: ToggleItemProps) {
   const [isChecked, setIsChecked] = useOptimistic(checked);
   const [error, setError] = useState<string | null>(null);
   const checkbox = useRef<HTMLInputElement>(null);
@@ -36,7 +39,8 @@ export function ToggleItem({ label, checked, onToggle, children }: ToggleItemPro
   }
 
   return (
-    <li className="todo-item">
+    <li className="todo-item" id={id}>
+      {lead}
       <label className="check">
         <input
           className="checkbox"
@@ -45,7 +49,10 @@ export function ToggleItem({ label, checked, onToggle, children }: ToggleItemPro
           checked={isChecked}
           onChange={(event) => toggle(event.target.checked)}
         />
-        <span className="wrap-anywhere">{label}</span>
+        <span className="wrap-anywhere">
+          {label}
+          {detail && <small className="stat-note block">{detail}</small>}
+        </span>
       </label>
       {children && <div className="todo-end">{children}</div>}
       {error && <FormError>{error}</FormError>}

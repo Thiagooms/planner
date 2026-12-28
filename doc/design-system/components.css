@@ -1509,7 +1509,7 @@ a {
 
 .row-time {
   flex: none;
-  width: 3rem;
+  width: 3.75rem;
   font-family: var(--font-display);
   font-size: var(--text-lg);
   font-stretch: condensed;
@@ -1538,7 +1538,7 @@ a {
   flex: none;
   display: grid;
   place-items: center;
-  min-width: 2.75rem;
+  min-width: 3.25rem;
   padding: var(--space-1) var(--space-2);
   border-inline-start: 4px solid var(--ink);
   border-radius: 0 var(--radius-xs) var(--radius-xs) 0;
