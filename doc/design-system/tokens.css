@@ -1,0 +1,131 @@
+:root {
+  color-scheme: light dark;
+
+  --color-bg: light-dark(#e9e8f0, #0f0e15);
+  --color-surface: light-dark(#fbfafd, #1a1923);
+  --color-surface-raised: light-dark(#f1f0f7, #242330);
+  --color-surface-sunken: light-dark(#ffffff, #13121a);
+  --color-line: light-dark(#d8d6e3, #2f2d3d);
+  --color-control-line: light-dark(#7d798f, #77738b);
+  --color-text: light-dark(#1b1926, #f4f2f8);
+  --color-text-soft: light-dark(#555168, #b9b5c7);
+  --color-text-disabled: light-dark(#8b879b, #716d83);
+  --color-focus: light-dark(#1b1926, #ffffff);
+  --color-focus-gap: light-dark(#ffffff, #0f0e15);
+  --color-backdrop: light-dark(#1b192699, #08070cb3);
+
+  --color-professional: light-dark(#7f4a06, #f2bc72);
+  --color-professional-on: light-dark(#ffffff, #2a1903);
+  --color-professional-soft: light-dark(#f6e3c8, #3a2c1b);
+  --color-academic: light-dark(#0d6457, #86d3c1);
+  --color-academic-on: light-dark(#ffffff, #052620);
+  --color-academic-soft: light-dark(#cde9e2, #1b3530);
+
+  --color-success: light-dark(#23633a, #9cd9a9);
+  --color-success-soft: light-dark(#d9eedd, #1d3125);
+  --color-warning: light-dark(#6c5200, #efd37c);
+  --color-warning-soft: light-dark(#f5e9bd, #353019);
+  --color-danger: light-dark(#a02a2a, #ffa79f);
+  --color-danger-soft: light-dark(#fadedb, #3d2022);
+
+  --hue-indigo-tint: light-dark(#ececfa, #21203a);
+  --hue-indigo-fill: light-dark(#d2d4f6, #3d3c70);
+  --hue-indigo-ink: light-dark(#3e3f99, #bcbffc);
+  --hue-sky-tint: light-dark(#e5f0f8, #182733);
+  --hue-sky-fill: light-dark(#c3dff2, #254b67);
+  --hue-sky-ink: light-dark(#1b527b, #a3d0f3);
+  --hue-moss-tint: light-dark(#e7f1e8, #1d2a21);
+  --hue-moss-fill: light-dark(#c8e3cc, #304e39);
+  --hue-moss-ink: light-dark(#275b35, #abdab2);
+  --hue-rose-tint: light-dark(#faeaf0, #2f1e27);
+  --hue-rose-fill: light-dark(#f5cddb, #69394f);
+  --hue-rose-ink: light-dark(#892c51, #f6b6cb);
+  --hue-clay-tint: light-dark(#faece6, #302120);
+  --hue-clay-fill: light-dark(#f6d1c4, #663a30);
+  --hue-clay-ink: light-dark(#87371d, #f7bda8);
+  --hue-plum-tint: light-dark(#f4eaf8, #2a1e31);
+  --hue-plum-fill: light-dark(#e5cdef, #573b68);
+  --hue-plum-ink: light-dark(#6a3184, #ddb7ec);
+
+  --color-recurring-tint: var(--hue-indigo-tint);
+  --color-recurring-fill: var(--hue-indigo-fill);
+  --color-recurring-ink: var(--hue-indigo-ink);
+  --color-oneoff-tint: var(--hue-clay-tint);
+  --color-oneoff-fill: var(--hue-clay-fill);
+  --color-oneoff-ink: var(--hue-clay-ink);
+
+  --scene-day-sky: #5a9ad4;
+  --scene-day-ink: #0b1a29;
+  --scene-afternoon-sky: #37306e;
+  --scene-afternoon-ink: #ffffff;
+  --scene-night-sky: #0a0f1e;
+  --scene-night-ink: #ffffff;
+  --scene-window-lit: #ffcf87;
+  --scene-window-dark: #1c1a33;
+  --scene-window-frame: #f3e3d3;
+
+  --font-display: "Noto Serif Display", "Bodoni 72", Didot, Georgia, serif;
+  --font-body: "Hanken Grotesk", "Segoe UI", system-ui, sans-serif;
+  --weight-regular: 400;
+  --weight-medium: 500;
+  --weight-strong: 650;
+  --text-xs: 0.8125rem;
+  --text-sm: 0.875rem;
+  --text-md: 1rem;
+  --text-lg: 1.375rem;
+  --text-xl: 1.75rem;
+  --text-2xl: clamp(2.125rem, 1.6rem + 2.2vw, 3.25rem);
+  --text-3xl: clamp(4.5rem, 3.6rem + 3.6vw, 6.5rem);
+  --leading-tight: 1.1;
+  --leading-snug: 1.3;
+  --leading-body: 1.5;
+
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.25rem;
+  --space-6: 1.5rem;
+  --space-8: 2rem;
+  --space-10: 2.5rem;
+
+  --radius-xs: 0.375rem;
+  --radius-sm: 0.625rem;
+  --radius-md: 0.875rem;
+  --radius-lg: 1.25rem;
+  --radius-xl: 1.75rem;
+  --radius-arch: 1.875rem;
+  --radius-pill: 999px;
+
+  --size-target: 2.75rem;
+  --size-target-compact: 2rem;
+  --size-icon: 1.25rem;
+  --size-nav: 15.5rem;
+  --size-rail: 6rem;
+  --size-tabbar: 4rem;
+  --size-content: 76rem;
+  --size-dialog: 30rem;
+
+  --breakpoint-md: 48rem;
+  --breakpoint-lg: 70rem;
+
+  --shadow-overlay: 0 1.5rem 4rem light-dark(#1b19263d, #000000a6);
+  --shadow-toast: 0 0.75rem 2rem light-dark(#1b192633, #00000080);
+
+  --layer-nav: 10;
+  --layer-toast: 30;
+
+  --duration-quick: 140ms;
+  --duration-settle: 260ms;
+  --duration-fill: 620ms;
+  --duration-toast: 10000ms;
+  --ease-soft: cubic-bezier(0.22, 0.8, 0.3, 1);
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+}
+
+:root[data-theme="light"] {
+  color-scheme: light;
+}

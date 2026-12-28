@@ -1,0 +1,859 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-theme="dark" data-module="professional" data-time="afternoon">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Planner, demonstração do design system</title>
+  <link rel="icon" href="data:,">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400..700&amp;family=Noto+Serif+Display:wdth,wght@75,400..700&amp;display=swap">
+  <link rel="stylesheet" href="tokens.css">
+  <link rel="stylesheet" href="components.css">
+  <link rel="stylesheet" href="demo.css">
+  <script src="demo.js" defer></script>
+</head>
+<body>
+  <svg hidden>
+    <symbol id="i-arch" viewBox="0 0 24 24"><path d="M5 21V11a7 7 0 0 1 14 0v10zM12 4v17M5 13h14"/></symbol>
+    <symbol id="i-book" viewBox="0 0 24 24"><path d="M6 3h12v18H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zM8.5 3v18M12 8h3"/></symbol>
+    <symbol id="i-today" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6 7 7M17 17l1.4 1.4M5.6 18.4 7 17M17 7l1.4-1.4"/></symbol>
+    <symbol id="i-tomorrow" viewBox="0 0 24 24"><path d="M4 18h16M7 18a5 5 0 0 1 10 0M12 4v5M9 7l3-3 3 3"/></symbol>
+    <symbol id="i-week" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 9h18M9 9v11M15 9v11"/></symbol>
+    <symbol id="i-people" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M3 20c0-3.6 2.6-6 6-6s6 2.4 6 6M15.5 4.8a3.5 3.5 0 0 1 0 6.4M17.5 14.6c2.1.8 3.5 2.8 3.5 5.4"/></symbol>
+    <symbol id="i-todo" viewBox="0 0 24 24"><path d="m4 7 1.6 1.6L8.5 5.500M4 16.500l1.600 1.600 2.900-3.100M12 7h8M12 16.500h8"/></symbol>
+    <symbol id="i-note" viewBox="0 0 24 24"><path d="M5 4h14v11l-5 5H5zM14 20v-5h5M8.500 8.500h7M8.500 12h4"/></symbol>
+    <symbol id="i-settings" viewBox="0 0 24 24"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></symbol>
+    <symbol id="i-courses" viewBox="0 0 24 24"><path d="M5 4h4v16H5zM9 4h4v16H9zM13.500 5l3.800-1 3.700 15-3.800 1z"/></symbol>
+    <symbol id="i-exam" viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6zM15 3v4h4M9 12h6M9 16h4"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+    <symbol id="i-more" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h10"/></symbol>
+    <symbol id="i-collapse" viewBox="0 0 24 24"><path d="m12 6-6 6 6 6M19 6l-6 6 6 6"/></symbol>
+    <symbol id="i-repeat" viewBox="0 0 24 24"><path d="M5 11V9.500A3.500 3.500 0 0 1 8.500 6H19M16 3l3 3-3 3M19 13v1.500a3.500 3.500 0 0 1-3.500 3.500H5M8 21l-3-3 3-3"/></symbol>
+    <symbol id="i-single" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="2" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12.500 4.500 4.500L19 7.500"/></symbol>
+    <symbol id="i-absent" viewBox="0 0 24 24"><circle cx="10" cy="8" r="3.500"/><path d="M4 20c0-3.600 2.600-6 6-6 1.200 0 2.300.300 3.200.800M16 15l5 5M21 15l-5 5"/></symbol>
+    <symbol id="i-cancel" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.500"/><path d="M6 6l12 12"/></symbol>
+    <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></symbol>
+    <symbol id="i-push" viewBox="0 0 24 24"><path d="M12 4v11M7.500 11l4.500 4.500 4.500-4.500M5 20h14"/></symbol>
+    <symbol id="i-undo" viewBox="0 0 24 24"><path d="M8 5 4 9l4 4M4 9h10a5.500 5.500 0 0 1 0 11H9"/></symbol>
+    <symbol id="i-warning" viewBox="0 0 24 24"><path d="M12 4 2.800 20h18.400zM12 10v4.500M12 17.300v.100"/></symbol>
+  </svg>
+
+  <aside class="demo-bar" aria-label="Controles da demonstração">
+    <strong>Demonstração</strong>
+    <a href="#catalog">Componentes e estados</a>
+    <label>Tema
+      <select id="demo-theme">
+        <option value="dark">Escuro</option>
+        <option value="light">Claro</option>
+        <option value="">Do aparelho</option>
+      </select>
+    </label>
+    <label>Período
+      <select id="demo-time">
+        <option value="day">Dia</option>
+        <option value="afternoon" selected>Tarde</option>
+        <option value="night">Noite</option>
+      </select>
+    </label>
+  </aside>
+
+  <div class="app">
+    <header class="topbar">
+        <nav class="module-switch" aria-label="Módulo">
+          <a class="module-link" href="#pro-today" data-module-link="professional"><svg class="icon" aria-hidden="true"><use href="#i-arch"/></svg><span>Profissional</span></a>
+          <a class="module-link" href="#aca-today" data-module-link="academic"><svg class="icon" aria-hidden="true"><use href="#i-book"/></svg><span>Acadêmico</span></a>
+        </nav>
+    </header>
+
+    <aside class="sidebar" aria-label="Navegação">
+        <button class="icon-button sidebar-toggle" type="button" data-action="toggle-nav" aria-expanded="true" aria-controls="sidebar-nav" aria-label="Recolher navegação"><svg class="icon" aria-hidden="true"><use href="#i-collapse"/></svg></button>
+        <nav class="module-switch" aria-label="Módulo">
+          <a class="module-link" href="#pro-today" data-module-link="professional"><svg class="icon" aria-hidden="true"><use href="#i-arch"/></svg><span>Profissional</span></a>
+          <a class="module-link" href="#aca-today" data-module-link="academic"><svg class="icon" aria-hidden="true"><use href="#i-book"/></svg><span>Acadêmico</span></a>
+        </nav>
+        <button class="button button-primary" type="button" data-action="open-session" data-for="professional" title="Nova monitoria"><svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg><span class="rail-hide">Nova monitoria</span></button>
+        <button class="button button-primary" type="button" data-action="new-todo" data-for="academic" title="Novo afazer"><svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg><span class="rail-hide">Novo afazer</span></button>
+        <nav id="sidebar-nav" aria-label="Telas do módulo">
+        <ul class="nav-list" data-for="professional">
+          <li><a class="nav-link" href="#pro-today" title="Hoje"><svg class="icon" aria-hidden="true"><use href="#i-today"/></svg><span class="rail-hide">Hoje</span></a></li>
+          <li><a class="nav-link" href="#pro-tomorrow" title="Amanhã"><svg class="icon" aria-hidden="true"><use href="#i-tomorrow"/></svg><span class="rail-hide">Amanhã</span></a></li>
+          <li><a class="nav-link" href="#pro-week" title="Semana"><svg class="icon" aria-hidden="true"><use href="#i-week"/></svg><span class="rail-hide">Semana</span></a></li>
+          <li><a class="nav-link" href="#pro-students" title="Alunos"><svg class="icon" aria-hidden="true"><use href="#i-people"/></svg><span class="rail-hide">Alunos</span></a></li>
+          <li><a class="nav-link" href="#pro-todos" title="Afazeres"><svg class="icon" aria-hidden="true"><use href="#i-todo"/></svg><span class="rail-hide">Afazeres</span></a></li>
+          <li><a class="nav-link" href="#pro-notes" title="Notas livres"><svg class="icon" aria-hidden="true"><use href="#i-note"/></svg><span class="rail-hide">Notas livres</span></a></li>
+        </ul>
+        <ul class="nav-list" data-for="academic">
+          <li><a class="nav-link" href="#aca-today" title="Hoje"><svg class="icon" aria-hidden="true"><use href="#i-today"/></svg><span class="rail-hide">Hoje</span></a></li>
+          <li><a class="nav-link" href="#aca-week" title="Semana"><svg class="icon" aria-hidden="true"><use href="#i-week"/></svg><span class="rail-hide">Semana</span></a></li>
+          <li><a class="nav-link" href="#aca-courses" title="Disciplinas"><svg class="icon" aria-hidden="true"><use href="#i-courses"/></svg><span class="rail-hide">Disciplinas</span></a></li>
+          <li><a class="nav-link" href="#aca-assessments" title="Avaliações"><svg class="icon" aria-hidden="true"><use href="#i-exam"/></svg><span class="rail-hide">Avaliações</span></a></li>
+          <li><a class="nav-link" href="#aca-todos" title="Afazeres"><svg class="icon" aria-hidden="true"><use href="#i-todo"/></svg><span class="rail-hide">Afazeres</span></a></li>
+          <li><a class="nav-link" href="#aca-notes" title="Notas livres"><svg class="icon" aria-hidden="true"><use href="#i-note"/></svg><span class="rail-hide">Notas livres</span></a></li>
+        </ul>
+        </nav>
+        <a class="nav-link sidebar-foot" href="#settings" title="Ajustes"><svg class="icon" aria-hidden="true"><use href="#i-settings"/></svg><span class="rail-hide">Ajustes</span></a>
+    </aside>
+
+    <main class="main">
+      <section class="view" id="pro-today" data-title="Hoje">
+        <header class="greeting">
+          <h1 class="display greeting-title" data-greeting tabindex="-1">Boa tarde</h1>
+          <p class="greeting-text">Quinta, 14 de maio. A próxima monitoria é às 18h, com Lívia Torres.</p>
+        </header>
+        <div class="columns">
+          <section class="panel" aria-labelledby="sessions-title">
+            <div class="panel-header">
+              <h2 class="display panel-title" id="sessions-title">Monitorias de hoje</h2>
+              <p class="panel-note">Das 16h às 20h</p>
+            </div>
+            <div class="session-list" id="today-sessions">
+              <article class="session" data-kind="recurring" data-status="done" data-hour="16" data-name="Ana Prado">
+                <time class="window-badge" datetime="16:00">16h</time>
+                <div>
+                  <h3 class="session-name">Ana Prado</h3>
+                  <p class="session-topic">Present perfect e past simple</p>
+                  <p class="session-kind"><svg class="icon" aria-hidden="true"><use href="#i-repeat"/></svg>Apoio fixo, toda semana</p>
+                </div>
+                <div class="session-footer">
+                  <p class="session-status"><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg>Realizada</p>
+                  <button class="button button-quiet button-compact" type="button" data-record="planned" aria-label="Alterar a situação da monitoria de Ana Prado">Alterar</button>
+                </div>
+              </article>
+              <article class="session" data-kind="oneoff" data-status="absent" data-hour="17" data-name="Caio Menezes">
+                <time class="window-badge" datetime="17:00">17h</time>
+                <div>
+                  <h3 class="session-name">Caio Menezes</h3>
+                  <p class="session-topic">Leitura: achar a ideia principal</p>
+                  <p class="session-kind"><svg class="icon" aria-hidden="true"><use href="#i-single"/></svg>Reposição</p>
+                </div>
+                <div class="session-footer">
+                  <p class="session-status"><svg class="icon" aria-hidden="true"><use href="#i-absent"/></svg>Falta</p>
+                  <button class="button button-quiet button-compact" type="button" data-record="planned" aria-label="Alterar a situação da monitoria de Caio Menezes">Alterar</button>
+                </div>
+              </article>
+              <article class="session" data-kind="recurring" data-status="planned" data-hour="18" data-name="Lívia Torres">
+                <time class="window-badge" datetime="18:00">18h</time>
+                <div>
+                  <h3 class="session-name">Lívia Torres</h3>
+                  <p class="session-topic">Conditionals, primeira parte</p>
+                  <p class="session-kind"><svg class="icon" aria-hidden="true"><use href="#i-repeat"/></svg>Apoio fixo, a cada duas semanas</p>
+                </div>
+                <div class="session-footer">
+                  <div class="record-actions" role="group" aria-label="Registrar a monitoria de Lívia Torres">
+                  <button class="button button-secondary button-compact" type="button" data-record="done">Realizada</button>
+                  <button class="button button-secondary button-compact" type="button" data-record="absent">Falta</button>
+                  <button class="button button-secondary button-compact" type="button" data-record="cancelled">Cancelada</button>
+                </div>
+                </div>
+              </article>
+              <article class="session" data-kind="oneoff" data-status="cancelled" data-hour="19" data-name="Nina Vidal">
+                <time class="window-badge" datetime="19:00">19h</time>
+                <div>
+                  <h3 class="session-name">Nina Vidal</h3>
+                  <p class="session-topic">Phrasal verbs de rotina</p>
+                  <p class="session-kind"><svg class="icon" aria-hidden="true"><use href="#i-single"/></svg>Reforço pontual</p>
+                </div>
+                <div class="session-footer">
+                  <p class="session-status"><svg class="icon" aria-hidden="true"><use href="#i-cancel"/></svg>Cancelada</p>
+                  <button class="button button-quiet button-compact" type="button" data-record="planned" aria-label="Alterar a situação da monitoria de Nina Vidal">Alterar</button>
+                </div>
+              </article>
+            </div>
+          </section>
+          <section class="panel" aria-labelledby="materials-title">
+            <div class="panel-header">
+              <h2 class="display panel-title" id="materials-title">Materiais de hoje</h2>
+            </div>
+            <ul>
+              <li class="todo-item">
+                <label class="check"><input class="checkbox" type="checkbox" checked><span>Imprimir duas cópias do texto sobre viagens</span></label>
+                <span class="tag ">16h</span>
+              </li>
+              <li class="todo-item">
+                <label class="check"><input class="checkbox" type="checkbox"><span>Separar os cartões de conditionals</span></label>
+                <span class="tag ">18h</span>
+              </li>
+              <li class="todo-item">
+                <label class="check"><input class="checkbox" type="checkbox"><span>Abrir o áudio da lição 7</span></label>
+                <span class="tag ">18h</span>
+              </li>
+            </ul>
+          </section>
+        </div>
+      </section>
+
+      <section class="view" id="pro-week" hidden>
+        <header class="view-header">
+          <div>
+            <h1 class="display view-title" tabindex="-1">Semana de 12 a 16 de maio</h1>
+            <p id="week-summary"></p>
+          </div>
+        </header>
+        <div class="panel week">
+          <div class="week-hours" aria-hidden="true"><span>16h</span><span>17h</span><span>18h</span><span>19h</span></div>
+          <section class="week-day" aria-label="Terça, 12 mai">
+            <h2 class="week-day-name">Terça <span>12 mai</span></h2>
+            <ul class="week-slots">
+              <li><button class="slot" type="button" data-state="booked" data-kind="recurring" data-status="done" data-day="Terça" data-hour="16" aria-label="Terça, 16h, Bia Lemos Apoio fixo, realizada. Abrir monitoria"><span class="slot-name">Bia <span class="slot-last">Lemos</span></span> <span class="slot-marks"><svg class="icon" aria-hidden="true"><use href="#i-repeat"/></svg><span class="slot-text">Apoio fixo</span><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg></span></button></li>
+              <li><button class="slot" type="button" data-state="booked" data-kind="recurring" data-status="done" data-day="Terça" data-hour="17" aria-label="Terça, 17h, Davi Rocha Apoio fixo, realizada. Abrir monitoria"><span class="slot-name">Davi <span class="slot-last">Rocha</span></span> <span class="slot-marks"><svg class="icon" aria-hidden="true"><use href="#i-repeat"/></svg><span class="slot-text">Apoio fixo</span><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg></span></button></li>
+              <li><button class="slot" type="button" data-state="free" data-day="Terça" data-hour="18" aria-label="Terça, 18h, livre. Marcar monitoria"><svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg><span>Livre</span></button></li>
+              <li><button class="slot" type="button" data-state="booked" data-kind="oneoff" data-status="done" data-day="Terça" data-hour="19" aria-label="Terça, 19h, Nina Vidal Reforço pontual, realizada. Abrir monitoria"><span class="slot-name">Nina <span class="slot-last">Vidal</span></span> <span class="slot-marks"><svg class="icon" aria-hidden="true"><use href="#i-single"/></svg><span class="slot-text">Reforço pontual</span><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg></span></button></li>
+            </ul>
+          </section>
+          <section class="week-day" aria-label="Quarta, 13 mai">
+            <h2 class="week-day-name">Quarta <span>13 mai</span></h2>
+            <ul class="week-slots">
+              <li><button class="slot" type="button" data-state="free" data-day="Quarta" data-hour="16" aria-label="Quarta, 16h, livre. Marcar monitoria"><svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg><span>Livre</span></button></li>
+              <li><button class="slot" type="button" data-state="booked" data-kind="recurring" data-status="done" data-day="Quarta" data-hour="17" aria-label="Quarta, 17h, Teo Barros Apoio fixo, realizada. Abrir monitoria"><span class="slot-name">Teo <span class="slot-last">Barros</span></span> <span class="slot-marks"><svg class="icon" aria-hidden="true"><use href="#i-repeat"/></svg><span class="slot-text">Apoio fixo</span><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg></span></button></li>
+              <li><button class="slot" type="button" data-state="booked" data-kind="recurring" data-status="done" data-day="Quarta" data-hour="18" aria-label="Quarta, 18h, Júlia Sena e mais 1 Revisão contínua, realizada. Abrir monitoria"><span class="slot-name">Júlia <span class="slot-last">Sena e mais 1</span></span> <span class="slot-marks"><svg class="icon" aria-hidden="true"><use href="#i-repeat"/></svg><span class="slot-text">Revisão contínua</span><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg></span></button></li>
+              <li><button class="slot" type="button" data-state="free" data-day="Quarta" data-hour="19" aria-label="Quarta, 19h, livre. Marcar monitoria"><svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg><span>Livre</span></button></li>
+            </ul>
+          </section>
+          <section class="week-day" data-today aria-label="Quinta, 14 mai">
+            <h2 class="week-day-name">Quinta <span>14 mai</span></h2>
+            <ul class="week-slots">
+              <li><button class="slot" type="button" data-state="booked" data-kind="recurring" data-status="done" data-day="Quinta" data-hour="16" aria-label="Quinta, 16h, Ana Prado Apoio fixo, realizada. Abrir monitoria"><span class="slot-name">Ana <span class="slot-last">Prado</span></span> <span class="slot-marks"><svg class="icon" aria-hidden="true"><use href="#i-repeat"/></svg><span class="slot-text">Apoio fixo</span><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg></span></button></li>
+              <li><button class="slot" type="button" data-state="booked" data-kind="oneoff" data-status="absent" data-day="Quinta" data-hour="17" aria-label="Quinta, 17h, Caio Menezes Reposição, falta. Abrir monitoria"><span class="slot-name">Caio <span class="slot-last">Menezes</span></span> <span class="slot-marks"><svg class="icon" aria-hidden="true"><use href="#i-single"/></svg><span class="slot-text">Reposição</span><svg class="icon" aria-hidden="true"><use href="#i-absent"/></svg></span></button></li>
+              <li><button class="slot" type="button" data-state="booked" data-kind="recurring" data-status="planned" data-day="Quinta" data-hour="18" aria-label="Quinta, 18h, Lívia Torres Apoio fixo, prevista. Abrir monitoria"><span class="slot-name">Lívia <span class="slot-last">Torres</span></span> <span class="slot-marks"><svg class="icon" aria-hidden="true"><use href="#i-repeat"/></svg><span class="slot-text">Apoio fixo</span></span></button></li>
+              <li><button class="slot" type="button" data-state="free" data-day="Quinta" data-hour="19" aria-label="Quinta, 19h, livre. Marcar monitoria"><svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg><span>Livre</span></button></li>
+            </ul>
+          </section>
+          <section class="week-day" aria-label="Sexta, 15 mai">
+            <h2 class="week-day-name">Sexta <span>15 mai</span></h2>
+            <ul class="week-slots">
+              <li><div class="slot" data-state="blocked" data-day="Sexta" data-hour="16"><span class="visually-hidden">Sexta, 16h, </span><svg class="icon" aria-hidden="true"><use href="#i-lock"/></svg><span class="slot-label">Bloqueado</span></div></li>
+              <li><div class="slot" data-state="blocked" data-day="Sexta" data-hour="17"><span class="visually-hidden">Sexta, 17h, </span><svg class="icon" aria-hidden="true"><use href="#i-lock"/></svg><span class="slot-label">Bloqueado</span></div></li>
+              <li><button class="slot" type="button" data-state="booked" data-kind="oneoff" data-status="planned" data-day="Sexta" data-hour="18" aria-label="Sexta, 18h, Davi Rocha Reforço pontual, prevista. Abrir monitoria"><span class="slot-name">Davi <span class="slot-last">Rocha</span></span> <span class="slot-marks"><svg class="icon" aria-hidden="true"><use href="#i-single"/></svg><span class="slot-text">Reforço pontual</span></span></button></li>
+              <li><button class="slot" type="button" data-state="free" data-day="Sexta" data-hour="19" aria-label="Sexta, 19h, livre. Marcar monitoria"><svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg><span>Livre</span></button></li>
+            </ul>
+          </section>
+          <section class="week-day" aria-label="Sábado, 16 mai">
+            <h2 class="week-day-name">Sábado <span>16 mai</span></h2>
+            <ul class="week-slots">
+              <li><button class="slot" type="button" data-state="booked" data-kind="recurring" data-status="planned" data-day="Sábado" data-hour="16" aria-label="Sábado, 16h, Teo Barros Revisão contínua, prevista. Abrir monitoria"><span class="slot-name">Teo <span class="slot-last">Barros</span></span> <span class="slot-marks"><svg class="icon" aria-hidden="true"><use href="#i-repeat"/></svg><span class="slot-text">Revisão contínua</span></span></button></li>
+              <li><button class="slot" type="button" data-state="free" data-day="Sábado" data-hour="17" aria-label="Sábado, 17h, livre. Marcar monitoria"><svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg><span>Livre</span></button></li>
+              <li><button class="slot" type="button" data-state="booked" data-kind="recurring" data-status="planned" data-day="Sábado" data-hour="18" aria-label="Sábado, 18h, Nina Vidal Apoio fixo, prevista. Abrir monitoria"><span class="slot-name">Nina <span class="slot-last">Vidal</span></span> <span class="slot-marks"><svg class="icon" aria-hidden="true"><use href="#i-repeat"/></svg><span class="slot-text">Apoio fixo</span></span></button></li>
+              <li><div class="slot" data-state="blocked" data-day="Sábado" data-hour="19"><span class="visually-hidden">Sábado, 19h, </span><svg class="icon" aria-hidden="true"><use href="#i-lock"/></svg><span class="slot-label">Bloqueado</span></div></li>
+            </ul>
+          </section>
+          <ul class="legend">
+            <li data-kind="recurring"><svg class="icon" aria-hidden="true"><use href="#i-repeat"/></svg>Recorrente</li>
+            <li data-kind="oneoff"><svg class="icon" aria-hidden="true"><use href="#i-single"/></svg>Avulsa</li>
+            <li data-kind="recurring"><span class="swatch"></span>Prevista</li>
+            <li data-kind="recurring"><span class="swatch swatch-fill"></span>Realizada</li>
+            <li><svg class="icon" aria-hidden="true"><use href="#i-absent"/></svg>Falta</li>
+            <li><svg class="icon" aria-hidden="true"><use href="#i-lock"/></svg>Bloqueado</li>
+          </ul>
+        </div>
+      </section>
+
+      <section class="view" id="pro-students" data-title="Plano do aluno" hidden>
+        <header class="view-header">
+          <div>
+            <h1 class="display view-title" tabindex="-1">Lívia Torres</h1>
+            <p>Nível B1, turma de origem 9º ano. Apoio fixo às quintas, 18h, a cada duas semanas.</p>
+          </div>
+        </header>
+        <div class="columns">
+          <section class="panel plan-panel" aria-labelledby="plan-title">
+            <div class="panel-header">
+              <h2 class="display panel-title" id="plan-title">Plano do aluno</h2>
+              <button class="button button-quiet button-compact" type="button" id="plan-undo" disabled><svg class="icon" aria-hidden="true"><use href="#i-undo"/></svg>Desfazer</button>
+            </div>
+            <div class="plan-head" aria-hidden="true"><span>Monitoria</span><span>Conteúdo</span></div>
+            <ol class="plan" id="plan"></ol>
+          </section>
+          <section class="panel" aria-labelledby="history-title">
+            <div class="panel-header">
+              <h2 class="display panel-title" id="history-title">Histórico</h2>
+            </div>
+            <ul class="rows">
+              <li class="row"><div class="row-main">Vocabulário de viagem<small>30 abr. Reconhece bem as palavras, trava ao falar.</small></div></li>
+              <li class="row"><div class="row-main">Simple past, verbos irregulares<small>16 abr. Prova entregue.</small></div></li>
+              <li class="row"><div class="row-main">Simple past, verbos regulares<small>2 abr. Ainda troca a pronúncia do final -ed.</small></div></li>
+            </ul>
+          </section>
+        </div>
+      </section>
+
+      <section class="view" id="pro-todos" hidden>
+        <header class="view-header">
+          <div>
+            <h1 class="display view-title" tabindex="-1">Afazeres</h1>
+            <p>Só do módulo Profissional.</p>
+          </div>
+        </header>
+        <div class="panel">
+          <form class="todo-form" data-todo-form novalidate>
+            <div class="field">
+              <label class="field-label" for="pro-todos-new">Novo afazer</label>
+              <input class="field-control" id="pro-todos-new" name="text" autocomplete="off">
+            </div>
+            <button class="button button-primary" type="submit">Adicionar</button>
+          </form>
+          <ul>
+              <li class="todo-item">
+                <label class="check"><input class="checkbox" type="checkbox"><span>Pedir o áudio da prova oral do 8º ano</span></label>
+                <span class="tag tag-danger">Atrasado, 12 mai</span>
+              </li>
+              <li class="todo-item">
+                <label class="check"><input class="checkbox" type="checkbox"><span>Preparar lista de verbos para o Teo Barros</span></label>
+                <span class="tag ">15 mai</span>
+              </li>
+              <li class="todo-item">
+                <label class="check"><input class="checkbox" type="checkbox"><span>Devolver os livros de leitura</span></label>
+                <span class="tag ">21 mai</span>
+              </li>
+              <li class="todo-item">
+                <label class="check"><input class="checkbox" type="checkbox" checked><span>Conferir a lista de reposições da semana</span></label>
+              </li>
+          </ul>
+        </div>
+      </section>
+
+      <section class="view" id="aca-today" data-title="Hoje" hidden>
+        <header class="greeting">
+          <h1 class="display greeting-title" data-greeting tabindex="-1">Boa tarde</h1>
+          <p class="greeting-text">Quinta, 14 de maio. Faltam 6 dias para a Prova 1 de Fonologia do Inglês.</p>
+        </header>
+        <div class="columns columns-even">
+          <section class="panel countdown" data-hue="sky" aria-labelledby="next-title">
+            <div class="countdown-main">
+              <p class="display countdown-number">6 <span>dias</span></p>
+              <div>
+                <h2 class="display countdown-title" id="next-title">Prova 1</h2>
+                <p class="countdown-meta">Fonologia do Inglês</p>
+                <p class="countdown-meta">Quarta, 20 de maio, às 19h. Peso 40%.</p>
+              </div>
+            </div>
+            <ol class="runway" aria-label="Dias até a prova">
+              <li><span>Hoje</span><strong>14</strong></li>
+              <li><span>Sex</span><strong>15</strong><svg class="icon" aria-hidden="true"><use href="#i-book"/></svg><span class="visually-hidden">Bloco de estudo</span></li>
+              <li><span>Sáb</span><strong>16</strong></li>
+              <li><span>Dom</span><strong>17</strong><svg class="icon" aria-hidden="true"><use href="#i-book"/></svg><span class="visually-hidden">Bloco de estudo</span></li>
+              <li><span>Seg</span><strong>18</strong></li>
+              <li><span>Ter</span><strong>19</strong><svg class="icon" aria-hidden="true"><use href="#i-book"/></svg><span class="visually-hidden">Bloco de estudo</span></li>
+              <li data-target><span>Qua</span><strong>20</strong><svg class="icon" aria-hidden="true"><use href="#i-exam"/></svg><span class="visually-hidden">Prova 1</span></li>
+            </ol>
+          </section>
+          <section class="panel" aria-labelledby="agenda-title">
+            <div class="panel-header">
+              <h2 class="display panel-title" id="agenda-title">Agenda de hoje</h2>
+            </div>
+            <ul class="rows">
+              <li class="row"><span class="row-time">8h</span><div class="row-main">Aula de Didática<small>Sala 110</small></div><abbr class="code" data-hue="moss" title="Didática">DID</abbr></li>
+              <li class="row"><span class="row-time">10h</span><div class="row-main">Aula de Literatura Inglesa<small>Sala 312</small></div><abbr class="code" data-hue="rose" title="Literatura Inglesa">LIT</abbr></li>
+              <li class="row"><span class="row-time">14h</span><div class="row-main">Bloco de estudo<small>Para a Prova 1</small></div><abbr class="code" data-hue="sky" title="Fonologia do Inglês">FON</abbr></li>
+            </ul>
+          </section>
+        </div>
+        <section class="panel" aria-labelledby="upcoming-title">
+          <div class="panel-header">
+            <h2 class="display panel-title" id="upcoming-title">Avaliações seguintes</h2>
+          </div>
+          <ul class="rows">
+            <li class="row"><abbr class="code" data-hue="moss" title="Didática">DID</abbr><div class="row-main">Trabalho: plano de ensino<small>Terça, 26 de maio</small></div><span class="row-end">12 dias</span></li>
+            <li class="row"><abbr class="code" data-hue="plum" title="Linguística Aplicada">LIN</abbr><div class="row-main">Prova 1<small>Segunda, 1º de junho</small></div><span class="row-end">18 dias</span></li>
+            <li class="row"><abbr class="code" data-hue="rose" title="Literatura Inglesa">LIT</abbr><div class="row-main">Trabalho: ensaio sobre um conto<small>Quinta, 11 de junho</small></div><span class="row-end">28 dias</span></li>
+          </ul>
+        </section>
+      </section>
+
+      <section class="view" id="aca-courses" hidden>
+        <header class="view-header">
+          <div>
+            <h1 class="display view-title" tabindex="-1">Disciplinas</h1>
+            <p>4 disciplinas neste semestre.</p>
+          </div>
+        </header>
+        <div class="course-grid">
+          <article class="course" data-hue="sky">
+            <div class="course-spine" aria-hidden="true">FON</div>
+            <div class="course-body">
+              <div>
+                <h2 class="display course-name">Fonologia do Inglês</h2>
+                <p class="course-meta">Profa. Helena Duarte, sala 204</p>
+              </div>
+              <div class="course-average">
+                <strong class="ring display"><svg viewBox="0 0 80 80" aria-hidden="true"><circle class="ring-track" cx="40" cy="40" r="35" pathLength="100"/><circle class="ring-value" cx="40" cy="40" r="35" pathLength="100" style="--value: 78"/></svg>7,8</strong>
+                <div>
+                  <p class="stat-label">Média ponderada</p>
+                  <p class="stat-note">2 de 4 avaliações com nota</p>
+                </div>
+              </div>
+              <div>
+                <p class="stat-label">5 faltas restantes</p>
+                <ul class="pips" aria-hidden="true"><li data-used></li><li data-used></li><li data-used></li><li></li><li></li><li></li><li></li><li></li></ul>
+                <p class="stat-note">Usadas 3 de 8</p>
+              </div>
+            </div>
+          </article>
+          <article class="course" data-hue="moss">
+            <div class="course-spine" aria-hidden="true">DID</div>
+            <div class="course-body">
+              <div>
+                <h2 class="display course-name">Didática</h2>
+                <p class="course-meta">Prof. Renato Sales, sala 110</p>
+              </div>
+              <div class="course-average">
+                <strong class="ring display"><svg viewBox="0 0 80 80" aria-hidden="true"><circle class="ring-track" cx="40" cy="40" r="35" pathLength="100"/><circle class="ring-value" cx="40" cy="40" r="35" pathLength="100" style="--value: 86"/></svg>8,6</strong>
+                <div>
+                  <p class="stat-label">Média ponderada</p>
+                  <p class="stat-note">1 de 3 avaliações com nota</p>
+                </div>
+              </div>
+              <div>
+                <p class="stat-label">2 faltas restantes</p>
+                <ul class="pips" aria-hidden="true"><li data-used></li><li data-used></li><li data-used></li><li data-used></li><li data-used></li><li data-used></li><li></li><li></li></ul>
+                <p class="tag tag-warning"><svg class="icon" aria-hidden="true"><use href="#i-warning"/></svg>Usadas 6 de 8. Perto do limite</p>
+              </div>
+            </div>
+          </article>
+          <article class="course" data-hue="rose">
+            <div class="course-spine" aria-hidden="true">LIT</div>
+            <div class="course-body">
+              <div>
+                <h2 class="display course-name">Literatura Inglesa</h2>
+                <p class="course-meta">Profa. Irene Matos, sala 312</p>
+              </div>
+              <div class="course-average">
+                <strong class="ring display"><svg viewBox="0 0 80 80" aria-hidden="true"><circle class="ring-track" cx="40" cy="40" r="35" pathLength="100"/><circle class="ring-value" cx="40" cy="40" r="35" pathLength="100" style="--value: 64"/></svg>6,4</strong>
+                <div>
+                  <p class="stat-label">Média ponderada</p>
+                  <p class="stat-note">3 de 4 avaliações com nota</p>
+                </div>
+              </div>
+              <div>
+                <p class="stat-label">4 faltas restantes</p>
+                <ul class="pips" aria-hidden="true"><li data-used></li><li data-used></li><li></li><li></li><li></li><li></li></ul>
+                <p class="stat-note">Usadas 2 de 6</p>
+              </div>
+            </div>
+          </article>
+          <article class="course" data-hue="plum">
+            <div class="course-spine" aria-hidden="true">LIN</div>
+            <div class="course-body">
+              <div>
+                <h2 class="display course-name">Linguística Aplicada</h2>
+                <p class="course-meta">Prof. Otávio Reis, sala 207</p>
+              </div>
+              <div class="course-average">
+                <strong class="ring display"><svg viewBox="0 0 80 80" aria-hidden="true"><circle class="ring-track" cx="40" cy="40" r="35" pathLength="100"/></svg><span aria-hidden="true">–</span></strong>
+                <div>
+                  <p class="stat-label">Sem média ainda</p>
+                  <p class="stat-note">Nenhuma das 3 avaliações tem nota</p>
+                </div>
+              </div>
+              <div>
+                <p class="stat-label">8 faltas restantes</p>
+                <ul class="pips" aria-hidden="true"><li></li><li></li><li></li><li></li><li></li><li></li><li></li><li></li></ul>
+                <p class="stat-note">Usadas 0 de 8</p>
+              </div>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <section class="view" id="aca-todos" hidden>
+        <header class="view-header">
+          <div>
+            <h1 class="display view-title" tabindex="-1">Afazeres</h1>
+            <p>Só do módulo Acadêmico.</p>
+          </div>
+        </header>
+        <div class="panel">
+          <form class="todo-form" data-todo-form novalidate>
+            <div class="field">
+              <label class="field-label" for="aca-todos-new">Novo afazer</label>
+              <input class="field-control" id="aca-todos-new" name="text" autocomplete="off">
+            </div>
+            <button class="button button-primary" type="submit">Adicionar</button>
+          </form>
+          <ul>
+              <li class="todo-item">
+                <label class="check"><input class="checkbox" type="checkbox"><span>Fichar o capítulo 3 de Fonologia do Inglês</span></label>
+                <span class="tag ">16 mai</span>
+              </li>
+              <li class="todo-item">
+                <label class="check"><input class="checkbox" type="checkbox"><span>Escolher o conto para o ensaio</span></label>
+                <span class="tag ">22 mai</span>
+              </li>
+              <li class="todo-item">
+                <label class="check"><input class="checkbox" type="checkbox"><span>Renovar os livros da biblioteca</span></label>
+                <span class="tag ">28 mai</span>
+              </li>
+          </ul>
+        </div>
+      </section>
+
+      <section class="view" id="pro-tomorrow" hidden>
+        <header class="view-header"><h1 class="display view-title" tabindex="-1">Amanhã</h1></header>
+        <div class="panel message">
+          <p>Esta tela existe no planner, mas não foi desenhada nesta demonstração.</p>
+        </div>
+      </section>
+      <section class="view" id="pro-notes" hidden>
+        <header class="view-header"><h1 class="display view-title" tabindex="-1">Notas livres</h1></header>
+        <div class="panel message">
+          <p>Esta tela existe no planner, mas não foi desenhada nesta demonstração.</p>
+        </div>
+      </section>
+      <section class="view" id="aca-week" hidden>
+        <header class="view-header"><h1 class="display view-title" tabindex="-1">Semana</h1></header>
+        <div class="panel message">
+          <p>Esta tela existe no planner, mas não foi desenhada nesta demonstração.</p>
+        </div>
+      </section>
+      <section class="view" id="aca-assessments" hidden>
+        <header class="view-header"><h1 class="display view-title" tabindex="-1">Avaliações</h1></header>
+        <div class="panel message">
+          <p>Esta tela existe no planner, mas não foi desenhada nesta demonstração.</p>
+        </div>
+      </section>
+      <section class="view" id="aca-notes" hidden>
+        <header class="view-header"><h1 class="display view-title" tabindex="-1">Notas livres</h1></header>
+        <div class="panel message">
+          <p>Esta tela existe no planner, mas não foi desenhada nesta demonstração.</p>
+        </div>
+      </section>
+      <section class="view" id="settings" hidden>
+        <header class="view-header"><h1 class="display view-title" tabindex="-1">Ajustes</h1></header>
+        <div class="panel message">
+          <p>Esta tela existe no planner, mas não foi desenhada nesta demonstração.</p>
+        </div>
+      </section>
+
+      <section class="view" id="catalog" hidden>
+        <header class="view-header">
+          <div>
+            <h1 class="display view-title" tabindex="-1">Componentes e estados</h1>
+            <p>Os estados de hover, foco e ativo aparecem fixados para comparação.</p>
+          </div>
+        </header>
+
+        <section class="panel" aria-labelledby="c-buttons">
+          <div class="panel-header"><h2 class="display panel-title" id="c-buttons">Botões</h2></div>
+          <div class="specimen">
+            <figure><button class="button button-primary" type="button">Marcar monitoria</button><figcaption>Padrão</figcaption></figure>
+            <figure><button class="button button-primary is-hover" type="button">Marcar monitoria</button><figcaption>Hover</figcaption></figure>
+            <figure><button class="button button-primary is-focus" type="button">Marcar monitoria</button><figcaption>Foco</figcaption></figure>
+            <figure><button class="button button-primary is-active" type="button">Marcar monitoria</button><figcaption>Ativo</figcaption></figure>
+            <figure><button class="button button-primary" type="button" disabled>Marcar monitoria</button><figcaption>Desabilitado</figcaption></figure>
+            <figure><button class="button button-primary" type="button" aria-busy="true"><span class="spinner" aria-hidden="true"></span>Salvando</button><figcaption>Carregando</figcaption></figure>
+          </div>
+          <div class="specimen">
+            <figure><button class="button button-secondary" type="button">Remarcar</button><figcaption>Padrão</figcaption></figure>
+            <figure><button class="button button-secondary is-hover" type="button">Remarcar</button><figcaption>Hover</figcaption></figure>
+            <figure><button class="button button-secondary is-focus" type="button">Remarcar</button><figcaption>Foco</figcaption></figure>
+            <figure><button class="button button-secondary is-active" type="button">Remarcar</button><figcaption>Ativo</figcaption></figure>
+            <figure><button class="button button-secondary" type="button" disabled>Remarcar</button><figcaption>Desabilitado</figcaption></figure>
+          </div>
+          <div class="specimen">
+            <figure><button class="button button-quiet" type="button">Desfazer</button><figcaption>Padrão</figcaption></figure>
+            <figure><button class="button button-quiet is-hover" type="button">Desfazer</button><figcaption>Hover</figcaption></figure>
+            <figure><button class="button button-quiet is-focus" type="button">Desfazer</button><figcaption>Foco</figcaption></figure>
+            <figure><button class="button button-quiet is-active" type="button">Desfazer</button><figcaption>Ativo</figcaption></figure>
+            <figure><button class="button button-quiet" type="button" disabled>Desfazer</button><figcaption>Desabilitado</figcaption></figure>
+          </div>
+          <div class="specimen">
+            <figure><button class="button button-danger" type="button">Excluir aluno</button><figcaption>Padrão</figcaption></figure>
+            <figure><button class="button button-danger is-hover" type="button">Excluir aluno</button><figcaption>Hover</figcaption></figure>
+            <figure><button class="button button-danger is-focus" type="button">Excluir aluno</button><figcaption>Foco</figcaption></figure>
+            <figure><button class="button button-danger is-active" type="button">Excluir aluno</button><figcaption>Ativo</figcaption></figure>
+            <figure><button class="button button-danger" type="button" disabled>Excluir aluno</button><figcaption>Desabilitado</figcaption></figure>
+          </div>
+        </section>
+
+        <section class="panel" aria-labelledby="c-fields">
+          <div class="panel-header"><h2 class="display panel-title" id="c-fields">Campos</h2></div>
+          <div class="specimen-fields">
+            <div class="field"><label class="field-label" for="f1">Conteúdo</label><input class="field-control" id="f1" aria-describedby="f1-hint"><p class="field-hint" id="f1-hint">Opcional. Pode vir do plano do aluno.</p></div>
+            <div class="field"><label class="field-label" for="f2">Conteúdo, com foco</label><input class="field-control is-focus" id="f2" value="Phrasal verbs"></div>
+            <div class="field"><label class="field-label" for="f3">Aluno, com erro</label><input class="field-control" id="f3" aria-invalid="true" aria-describedby="f3-error"><p class="field-error" id="f3-error"><svg class="icon" aria-hidden="true"><use href="#i-warning"/></svg>Escreva o nome do aluno.</p></div>
+            <div class="field"><label class="field-label" for="f4">Turma de origem, desabilitado</label><input class="field-control" id="f4" value="9º ano" disabled></div>
+            <div class="field"><label class="field-label" for="f5">Nível de inglês</label><select class="field-control" id="f5"><option>A2</option><option>B1</option><option>B2</option></select></div>
+            <fieldset><legend class="field-label">Horário</legend><div class="choices choices-even">
+              <label class="choice"><input type="radio" name="spec-hour" value="16" disabled><span>16h</span></label>
+              <label class="choice"><input type="radio" name="spec-hour" value="17" checked><span>17h</span></label>
+              <label class="choice"><input type="radio" name="spec-hour" value="18"><span>18h</span></label>
+            </div></fieldset>
+            <label class="check"><input class="checkbox" type="checkbox" checked><span>Pronto</span></label>
+          </div>
+        </section>
+
+        <section class="panel" aria-labelledby="c-tags">
+          <div class="panel-header"><h2 class="display panel-title" id="c-tags">Etiquetas</h2></div>
+          <div class="specimen">
+            <span class="tag">21 mai</span>
+            <span class="tag tag-hue" data-kind="recurring"><svg class="icon" aria-hidden="true"><use href="#i-repeat"/></svg>Apoio fixo</span>
+            <span class="tag tag-hue" data-kind="oneoff"><svg class="icon" aria-hidden="true"><use href="#i-single"/></svg>Reposição</span>
+            <span class="tag tag-success"><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg>Entregue</span>
+            <span class="tag tag-warning"><svg class="icon" aria-hidden="true"><use href="#i-warning"/></svg>Perto do limite</span>
+            <span class="tag tag-danger">Atrasado, 12 mai</span>
+          </div>
+        </section>
+
+        <section class="panel" aria-labelledby="c-session">
+          <div class="panel-header"><h2 class="display panel-title" id="c-session">Cartão de monitoria</h2></div>
+          <div class="course-grid">
+            <article class="session" data-kind="recurring" data-status="planned" data-hour="16" data-name="Bia Lemos">
+              <time class="window-badge" datetime="16:00">16h</time>
+              <div>
+                <h3 class="session-name">Bia Lemos</h3>
+                <p class="session-topic">Simple present na rotina</p>
+                <p class="session-kind"><svg class="icon" aria-hidden="true"><use href="#i-repeat"/></svg>Apoio fixo, toda semana</p>
+              </div>
+              <div class="session-footer">
+                <div class="record-actions" role="group" aria-label="Registrar a monitoria de Bia Lemos">
+                <button class="button button-secondary button-compact" type="button" data-specimen="done">Realizada</button>
+                <button class="button button-secondary button-compact" type="button" data-specimen="absent">Falta</button>
+                <button class="button button-secondary button-compact" type="button" data-specimen="cancelled">Cancelada</button>
+              </div>
+              </div>
+            </article>
+            <article class="session" data-kind="recurring" data-status="done" data-hour="17" data-name="Davi Rocha">
+              <time class="window-badge" datetime="17:00">17h</time>
+              <div>
+                <h3 class="session-name">Davi Rocha</h3>
+                <p class="session-topic">Comparativos</p>
+                <p class="session-kind"><svg class="icon" aria-hidden="true"><use href="#i-repeat"/></svg>Apoio fixo, toda semana</p>
+              </div>
+              <div class="session-footer">
+                <p class="session-status"><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg>Realizada</p>
+                <button class="button button-quiet button-compact" type="button" data-specimen="planned" aria-label="Alterar a situação da monitoria de Davi Rocha">Alterar</button>
+              </div>
+            </article>
+            <article class="session" data-kind="oneoff" data-status="done" data-hour="18" data-name="Teo Barros">
+              <time class="window-badge" datetime="18:00">18h</time>
+              <div>
+                <h3 class="session-name">Teo Barros</h3>
+                <p class="session-topic">Leitura: inferência</p>
+                <p class="session-kind"><svg class="icon" aria-hidden="true"><use href="#i-single"/></svg>Reposição</p>
+              </div>
+              <div class="session-footer">
+                <p class="session-status"><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg>Realizada</p>
+                <button class="button button-quiet button-compact" type="button" data-specimen="planned" aria-label="Alterar a situação da monitoria de Teo Barros">Alterar</button>
+              </div>
+            </article>
+            <article class="session" data-kind="recurring" data-status="absent" data-hour="18" data-name="Júlia Sena e mais 1">
+              <time class="window-badge" datetime="18:00">18h</time>
+              <div>
+                <h3 class="session-name">Júlia Sena e mais 1</h3>
+                <p class="session-topic">Revisão para a prova oral</p>
+                <p class="session-kind"><svg class="icon" aria-hidden="true"><use href="#i-repeat"/></svg>Revisão contínua</p>
+              </div>
+              <div class="session-footer">
+                <p class="session-status"><svg class="icon" aria-hidden="true"><use href="#i-absent"/></svg>Falta</p>
+                <button class="button button-quiet button-compact" type="button" data-specimen="planned" aria-label="Alterar a situação da monitoria de Júlia Sena e mais 1">Alterar</button>
+              </div>
+            </article>
+            <article class="session" data-kind="oneoff" data-status="cancelled" data-hour="19" data-name="Nina Vidal">
+              <time class="window-badge" datetime="19:00">19h</time>
+              <div>
+                <h3 class="session-name">Nina Vidal</h3>
+                <p class="session-topic">Phrasal verbs de rotina</p>
+                <p class="session-kind"><svg class="icon" aria-hidden="true"><use href="#i-single"/></svg>Reforço pontual</p>
+              </div>
+              <div class="session-footer">
+                <p class="session-status"><svg class="icon" aria-hidden="true"><use href="#i-cancel"/></svg>Cancelada</p>
+                <button class="button button-quiet button-compact" type="button" data-specimen="planned" aria-label="Alterar a situação da monitoria de Nina Vidal">Alterar</button>
+              </div>
+            </article>
+          </div>
+        </section>
+
+        <section class="panel" aria-labelledby="c-slots">
+          <div class="panel-header"><h2 class="display panel-title" id="c-slots">Horário da semana</h2></div>
+          <div class="specimen-slots">
+            <figure><div class="slot" data-state="free"><svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg>Livre</div><figcaption>Livre</figcaption></figure>
+            <figure><div class="slot is-hover" data-state="free"><svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg>Livre</div><figcaption>Livre, hover</figcaption></figure>
+            <figure><div class="slot" data-state="booked" data-kind="recurring" data-status="planned"><span class="slot-name">Bia</span><span class="slot-marks"><svg class="icon" aria-hidden="true"><use href="#i-repeat"/></svg></span></div><figcaption>Recorrente, prevista</figcaption></figure>
+            <figure><div class="slot" data-state="booked" data-kind="recurring" data-status="done"><span class="slot-name">Davi</span><span class="slot-marks"><svg class="icon" aria-hidden="true"><use href="#i-repeat"/></svg><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg></span></div><figcaption>Recorrente, realizada</figcaption></figure>
+            <figure><div class="slot" data-state="booked" data-kind="oneoff" data-status="absent"><span class="slot-name">Caio</span><span class="slot-marks"><svg class="icon" aria-hidden="true"><use href="#i-single"/></svg><svg class="icon" aria-hidden="true"><use href="#i-absent"/></svg></span></div><figcaption>Avulsa, falta</figcaption></figure>
+            <figure><div class="slot" data-state="blocked"><svg class="icon" aria-hidden="true"><use href="#i-lock"/></svg><span class="slot-label">Bloqueado</span></div><figcaption>Bloqueado</figcaption></figure>
+          </div>
+        </section>
+
+        <section class="panel" aria-labelledby="c-feedback">
+          <div class="panel-header"><h2 class="display panel-title" id="c-feedback">Aviso, vazio, erro e carregando</h2></div>
+          <div class="specimen">
+            <div class="toast"><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg><p>Monitoria marcada: sábado, 17h, Ana Prado.</p><button class="button button-quiet button-compact" type="button" data-action="demo-toast">Desfazer</button></div>
+            <button class="button button-secondary" type="button" data-action="demo-toast">Mostrar aviso</button>
+          </div>
+          <div class="course-grid">
+            <div class="message"><svg class="message-art" viewBox="0 0 120 90" aria-hidden="true"><path d="M20 86V44a18 18 0 0 1 36 0v42zM64 86V44a18 18 0 0 1 36 0v42z" fill="var(--scene-window-dark)" stroke="var(--color-control-line)" stroke-width="2"/><path d="M38 26v60M20 54h36M82 26v60M64 54h36" stroke="var(--color-control-line)" stroke-width="1.5"/><path d="M10 87h100" stroke="var(--color-control-line)" stroke-width="2"/></svg><h3 class="display message-title">Nenhuma monitoria hoje</h3><p>Quando a secretária avisar um horário, marque aqui.</p><button class="button button-primary" type="button" data-action="open-session">Marcar monitoria</button></div>
+            <div class="message"><svg class="message-art" viewBox="0 0 120 90" aria-hidden="true"><path d="M36 10h50v74H36a8 8 0 0 1-8-8V18a8 8 0 0 1 8-8z" fill="var(--color-surface-raised)" stroke="var(--color-control-line)" stroke-width="2"/><path d="M41 10v74M52 28h22M52 38h14" stroke="var(--color-control-line)" stroke-width="2"/><path d="M10 87h100" stroke="var(--color-control-line)" stroke-width="2"/></svg><h3 class="display message-title">Nenhuma avaliação marcada</h3><p>Cadastre provas e trabalhos para ver quantos dias faltam.</p><button class="button button-secondary" type="button">Marcar avaliação</button></div>
+            <div class="message message-error"><svg class="icon" aria-hidden="true"><use href="#i-warning"/></svg><h3 class="display message-title">A semana não carregou</h3><p>A conexão caiu antes de a agenda chegar. Nada foi perdido.</p><button class="button button-secondary" type="button">Tentar de novo</button></div>
+            <div class="message"><div class="skeleton" style="width: 100%" aria-hidden="true"><span></span><span></span><span></span></div><p role="status">Carregando monitorias</p></div>
+          </div>
+        </section>
+
+        <section class="panel" aria-labelledby="c-color">
+          <div class="panel-header"><h2 class="display panel-title" id="c-color">Matizes</h2><p class="panel-note">Tinta clara, preenchimento e tom de texto</p></div>
+          <ul class="palette">
+            <li data-hue="indigo"><span class="palette-tint">Índigo</span><span class="palette-fill">Índigo</span></li>
+            <li data-hue="sky"><span class="palette-tint">Céu</span><span class="palette-fill">Céu</span></li>
+            <li data-hue="moss"><span class="palette-tint">Musgo</span><span class="palette-fill">Musgo</span></li>
+            <li data-hue="rose"><span class="palette-tint">Rosa</span><span class="palette-fill">Rosa</span></li>
+            <li data-hue="clay"><span class="palette-tint">Barro</span><span class="palette-fill">Barro</span></li>
+            <li data-hue="plum"><span class="palette-tint">Ameixa</span><span class="palette-fill">Ameixa</span></li>
+          </ul>
+        </section>
+
+        <section class="panel" aria-labelledby="c-type">
+          <div class="panel-header"><h2 class="display panel-title" id="c-type">Tipografia</h2></div>
+          <div class="type-specimen">
+            <p><span class="display" style="font-size: var(--text-2xl)">Semana de 12 a 16 de maio</span><span class="specimen-caption">Título de tela, Noto Serif Display condensada 500, text-2xl</span></p>
+            <p><span class="display" style="font-size: var(--text-xl)">Prova 1 de Fonologia</span><span class="specimen-caption">Título de destaque, text-xl</span></p>
+            <p><span class="display" style="font-size: var(--text-lg)">Monitorias de hoje</span><span class="specimen-caption">Título de painel, text-lg</span></p>
+            <p><span>Leitura: achar a ideia principal</span><span class="specimen-caption">Texto, Hanken Grotesk 400, text-md</span></p>
+          </div>
+        </section>
+      </section>
+    </main>
+  </div>
+
+  <nav class="tabbar" aria-label="Navegação principal">
+    <ul data-for="professional">
+      <li><a class="tab" href="#pro-today"><svg class="icon" aria-hidden="true"><use href="#i-today"/></svg>Hoje</a></li>
+      <li><a class="tab" href="#pro-week"><svg class="icon" aria-hidden="true"><use href="#i-week"/></svg>Semana</a></li>
+      <li><button class="tab-add" type="button" data-action="open-session" aria-label="Nova monitoria"><svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg></button></li>
+      <li><a class="tab" href="#pro-students"><svg class="icon" aria-hidden="true"><use href="#i-people"/></svg>Alunos</a></li>
+      <li><button class="tab" type="button" data-action="open-more" aria-haspopup="dialog"><svg class="icon" aria-hidden="true"><use href="#i-more"/></svg>Mais</button></li>
+    </ul>
+    <ul data-for="academic">
+      <li><a class="tab" href="#aca-today"><svg class="icon" aria-hidden="true"><use href="#i-today"/></svg>Hoje</a></li>
+      <li><a class="tab" href="#aca-week"><svg class="icon" aria-hidden="true"><use href="#i-week"/></svg>Semana</a></li>
+      <li><button class="tab-add" type="button" data-action="new-todo" aria-label="Novo afazer"><svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg></button></li>
+      <li><a class="tab" href="#aca-courses"><svg class="icon" aria-hidden="true"><use href="#i-courses"/></svg>Disciplinas</a></li>
+      <li><button class="tab" type="button" data-action="open-more" aria-haspopup="dialog"><svg class="icon" aria-hidden="true"><use href="#i-more"/></svg>Mais</button></li>
+    </ul>
+  </nav>
+
+  <dialog class="dialog" id="more" aria-labelledby="more-title">
+    <div class="dialog-header">
+      <h2 class="display dialog-title" id="more-title">Mais telas</h2>
+      <button class="icon-button" type="button" data-action="close" aria-label="Fechar"><svg class="icon" aria-hidden="true"><use href="#i-close"/></svg></button>
+    </div>
+    <nav aria-label="Mais telas">
+        <ul class="nav-list" data-for="professional">
+          <li><a class="nav-link" href="#pro-tomorrow" title="Amanhã"><svg class="icon" aria-hidden="true"><use href="#i-tomorrow"/></svg><span class="rail-hide">Amanhã</span></a></li>
+          <li><a class="nav-link" href="#pro-todos" title="Afazeres"><svg class="icon" aria-hidden="true"><use href="#i-todo"/></svg><span class="rail-hide">Afazeres</span></a></li>
+          <li><a class="nav-link" href="#pro-notes" title="Notas livres"><svg class="icon" aria-hidden="true"><use href="#i-note"/></svg><span class="rail-hide">Notas livres</span></a></li>
+          <li><a class="nav-link" href="#settings" title="Ajustes"><svg class="icon" aria-hidden="true"><use href="#i-settings"/></svg><span class="rail-hide">Ajustes</span></a></li>
+        </ul>
+        <ul class="nav-list" data-for="academic">
+          <li><a class="nav-link" href="#aca-assessments" title="Avaliações"><svg class="icon" aria-hidden="true"><use href="#i-exam"/></svg><span class="rail-hide">Avaliações</span></a></li>
+          <li><a class="nav-link" href="#aca-todos" title="Afazeres"><svg class="icon" aria-hidden="true"><use href="#i-todo"/></svg><span class="rail-hide">Afazeres</span></a></li>
+          <li><a class="nav-link" href="#aca-notes" title="Notas livres"><svg class="icon" aria-hidden="true"><use href="#i-note"/></svg><span class="rail-hide">Notas livres</span></a></li>
+          <li><a class="nav-link" href="#settings" title="Ajustes"><svg class="icon" aria-hidden="true"><use href="#i-settings"/></svg><span class="rail-hide">Ajustes</span></a></li>
+        </ul>
+    </nav>
+  </dialog>
+
+  <dialog class="dialog" id="new-session" aria-labelledby="new-session-title">
+    <div class="dialog-header">
+      <h2 class="display dialog-title" id="new-session-title">Nova monitoria</h2>
+      <button class="icon-button" type="button" data-action="close" aria-label="Fechar"><svg class="icon" aria-hidden="true"><use href="#i-close"/></svg></button>
+    </div>
+    <form class="form" id="session-form" novalidate>
+          <fieldset>
+            <legend class="field-label">Dia</legend>
+            <div class="choices choices-even">
+              <label class="choice"><input type="radio" name="day" value="Terça"><span>Ter 12</span></label>
+              <label class="choice"><input type="radio" name="day" value="Quarta"><span>Qua 13</span></label>
+              <label class="choice"><input type="radio" name="day" value="Quinta" checked><span>Qui 14</span></label>
+              <label class="choice"><input type="radio" name="day" value="Sexta"><span>Sex 15</span></label>
+              <label class="choice"><input type="radio" name="day" value="Sábado"><span>Sáb 16</span></label>
+            </div>
+          </fieldset>
+          <fieldset>
+            <legend class="field-label">Horário</legend>
+            <div class="choices choices-even">
+              <label class="choice"><input type="radio" name="hour" value="16" disabled><span>16h</span></label>
+              <label class="choice"><input type="radio" name="hour" value="17" disabled><span>17h</span></label>
+              <label class="choice"><input type="radio" name="hour" value="18" disabled><span>18h</span></label>
+              <label class="choice"><input type="radio" name="hour" value="19" checked><span>19h</span></label>
+            </div>
+          </fieldset>
+          <div class="field">
+            <label class="field-label" for="student">Aluno</label>
+            <input class="field-control" id="student" name="student" list="students" autocomplete="off" aria-describedby="student-error">
+            <p class="field-error" id="student-error" hidden><svg class="icon" aria-hidden="true"><use href="#i-warning"/></svg>Escreva o nome do aluno.</p>
+          </div>
+          <fieldset>
+            <legend class="field-label">Tipo</legend>
+            <div class="choices">
+              <label class="choice"><input type="radio" name="kind" value="fixed" checked><span>Apoio fixo</span></label>
+              <label class="choice"><input type="radio" name="kind" value="review"><span>Revisão contínua</span></label>
+              <label class="choice"><input type="radio" name="kind" value="makeup"><span>Reposição</span></label>
+              <label class="choice"><input type="radio" name="kind" value="extra"><span>Reforço pontual</span></label>
+            </div>
+          </fieldset>
+          <fieldset data-when="recurring">
+            <legend class="field-label">Repetir</legend>
+            <div class="choices">
+              <label class="choice"><input type="radio" name="repeat" value="weekly" checked><span>Toda semana</span></label>
+              <label class="choice"><input type="radio" name="repeat" value="biweekly"><span>A cada duas semanas</span></label>
+            </div>
+          </fieldset>
+          <label class="check" data-when="oneoff" hidden>
+            <input class="checkbox" type="checkbox" name="unlinked">
+            <span>Não guardar no histórico do aluno</span>
+          </label>
+          <div class="form-actions">
+            <button class="button button-primary" type="submit">Marcar monitoria</button>
+            <button class="button button-quiet" type="button" data-action="close">Cancelar</button>
+          </div>
+    </form>
+  </dialog>
+
+  <dialog class="dialog" id="session-detail" aria-labelledby="detail-name">
+    <div class="dialog-header">
+      <h2 class="display dialog-title" id="detail-name"></h2>
+      <button class="icon-button" type="button" data-action="close" aria-label="Fechar"><svg class="icon" aria-hidden="true"><use href="#i-close"/></svg></button>
+    </div>
+    <div class="form">
+      <p id="detail-text"></p>
+      <div>
+        <p class="field-label" id="detail-label">Como foi a monitoria?</p>
+        <div class="choices" role="group" aria-labelledby="detail-label">
+          <button class="button button-secondary" type="button" data-slot-status="done"><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg>Realizada</button>
+          <button class="button button-secondary" type="button" data-slot-status="absent"><svg class="icon" aria-hidden="true"><use href="#i-absent"/></svg>Falta</button>
+          <button class="button button-secondary" type="button" data-slot-status="cancelled"><svg class="icon" aria-hidden="true"><use href="#i-cancel"/></svg>Cancelada</button>
+        </div>
+      </div>
+    </div>
+  </dialog>
+
+  <div class="toast-region" role="status" id="toast"></div>
+
+  <datalist id="students">
+    <option>Ana Prado</option>
+    <option>Bia Lemos</option>
+    <option>Caio Menezes</option>
+    <option>Davi Rocha</option>
+    <option>Júlia Sena</option>
+    <option>Lívia Torres</option>
+    <option>Nina Vidal</option>
+    <option>Teo Barros</option>
+  </datalist>
+
+  <template id="plan-row">
+    <li class="plan-row">
+      <div class="plan-date"><span></span><small></small></div>
+      <div class="plan-topic">
+        <span></span>
+        <button class="button button-quiet button-compact" type="button"><svg class="icon" aria-hidden="true"><use href="#i-push"/></svg>Empurrar</button>
+      </div>
+    </li>
+  </template>
+
+  <template id="todo-row">
+    <li class="todo-item"><label class="check"><input class="checkbox" type="checkbox"><span></span></label></li>
+  </template>
+</body>
+</html>
