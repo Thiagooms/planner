@@ -31,3 +31,6 @@ next-env.d.ts
 !.env.example
 /.data
 /.claude
+/.backup.json
+*.age
+*.age.partial
