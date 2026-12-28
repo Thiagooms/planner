@@ -7,3 +7,4 @@ export function createDatabase(connectionString: string) {
 }
 
 export type Database = ReturnType<typeof createDatabase>;
+export type Queryable = Pick<Database, "select" | "insert" | "update" | "delete">;

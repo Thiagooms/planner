@@ -1,0 +1,49 @@
+import type { Database } from "@/db/client";
+import { weekdayOf, weekOf, type IsoDate } from "@/lib/calendar";
+import { getAvailability, hoursOn, type AvailabilityWindow } from "./availability";
+import { findBlock, loadOccurrences, type BlockedPeriod, type Occurrence } from "./occurrences";
+
+export type Slot =
+  | { hour: number; status: "free" }
+  | { hour: number; status: "blocked"; reason: string | null }
+  | { hour: number; status: "busy"; session: Occurrence };
+
+export type AgendaDay = { date: IsoDate; weekday: number; slots: Slot[]; cancelled: Occurrence[] };
+
+export async function getDay(db: Database, userId: string, date: IsoDate) {
+  const [day] = await getDays(db, userId, [date]);
+  return day;
+}
+
+export const getWeek = (db: Database, userId: string, date: IsoDate) => getDays(db, userId, weekOf(date));
+
+function getDays(db: Database, userId: string, dates: IsoDate[]) {
+  return db.transaction(
+    async (tx) => {
+      const windows = await getAvailability(tx, userId);
+      const { blocks, occurrences } = await loadOccurrences(tx, userId, dates[0], dates[dates.length - 1]);
+      return dates.map((date) => buildDay(date, windows, blocks, occurrences));
+    },
+    { isolationLevel: "repeatable read", accessMode: "read only" },
+  );
+}
+
+export function buildDay(
+  date: IsoDate,
+  windows: AvailabilityWindow[],
+  blocks: BlockedPeriod[],
+  occurrences: Occurrence[],
+): AgendaDay {
+  const ofDay = occurrences.filter((occurrence) => occurrence.date === date);
+  const active = ofDay.filter(({ status }) => status !== "cancelled");
+  const hours = [...new Set([...hoursOn(windows, date), ...active.map(({ hour }) => hour)])].sort((a, b) => a - b);
+
+  const slots = hours.map((hour): Slot => {
+    const session = active.find((occurrence) => occurrence.hour === hour);
+    if (session) return { hour, status: "busy", session };
+    const block = findBlock(blocks, date, hour);
+    if (block) return { hour, status: "blocked", reason: block.reason };
+    return { hour, status: "free" };
+  });
+  return { date, weekday: weekdayOf(date), slots, cancelled: ofDay.filter(({ status }) => status === "cancelled") };
+}
