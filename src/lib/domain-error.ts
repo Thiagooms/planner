@@ -4,6 +4,9 @@ export type DomainErrorCode =
   | "slot_blocked"
   | "slot_taken"
   | "session_cancelled"
+  | "session_recorded"
+  | "session_in_future"
+  | "invalid_attendance"
   | "participant_required"
   | "confirmation_required";
 

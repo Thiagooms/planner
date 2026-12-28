@@ -1,11 +1,11 @@
-import { and, eq, gte } from "drizzle-orm";
+import { and, eq, gte, notExists } from "drizzle-orm";
 import type { Database, Queryable } from "@/db/client";
 import { addDays, type IsoDate } from "@/lib/calendar";
 import { DomainError } from "@/lib/domain-error";
 import { changeAgenda } from "./agenda-lock";
 import type { SessionKind } from "./occurrences";
 import { firstSharedDate, occursOn, type Recurrence } from "./recurrence";
-import { seriesParticipants, tutoringSeries, tutoringSessions } from "./schema";
+import { seriesParticipants, sessionRecords, tutoringSeries, tutoringSessions } from "./schema";
 import { assertInsideWindow, slotTaken } from "./slots";
 import { requireStudents } from "./students";
 
@@ -56,6 +56,10 @@ export function endSeries(db: Database, userId: string, seriesId: string, fromDa
     const lastKept = addDays(firstRemoved, -1);
     if (series.endDate !== null && series.endDate <= lastKept) return series;
 
+    const record = tx
+      .select({ id: sessionRecords.sessionId })
+      .from(sessionRecords)
+      .where(eq(sessionRecords.sessionId, tutoringSessions.id));
     await tx
       .update(tutoringSessions)
       .set({ status: "cancelled" })
@@ -64,6 +68,7 @@ export function endSeries(db: Database, userId: string, seriesId: string, fromDa
           eq(tutoringSessions.userId, userId),
           eq(tutoringSessions.seriesId, seriesId),
           gte(tutoringSessions.seriesDate, firstRemoved),
+          notExists(record),
         ),
       );
     const [ended] = await tx.update(tutoringSeries).set({ endDate: lastKept }).where(ownSeries).returning(seriesColumns);

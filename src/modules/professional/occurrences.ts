@@ -4,9 +4,14 @@ import { addDays, daysBetween, type IsoDate } from "@/lib/calendar";
 import { occursOn, type Recurrence } from "./recurrence";
 import {
   blockedPeriods,
+  gradedActivities,
+  gradedActivityKind,
+  gradedActivityStatus,
+  recordOutcome,
   seriesParticipants,
   sessionKind,
   sessionParticipants,
+  sessionRecords,
   sessionStatus,
   students,
   tutoringSeries,
@@ -17,6 +22,23 @@ export type SessionKind = (typeof sessionKind.enumValues)[number];
 export type SessionStatus = (typeof sessionStatus.enumValues)[number];
 export type Participant = { id: string; fullName: string };
 export type BlockedPeriod = { id: string; date: IsoDate; startHour: number; endHour: number; reason: string | null };
+
+export type GradedActivity = {
+  id: string;
+  studentId: string;
+  kind: (typeof gradedActivityKind.enumValues)[number];
+  status: (typeof gradedActivityStatus.enumValues)[number];
+  supportScore: string | null;
+  notes: string | null;
+};
+
+export type SessionRecord = {
+  outcome: (typeof recordOutcome.enumValues)[number];
+  workedContent: string | null;
+  notes: string | null;
+  absentStudentIds: string[];
+  activities: GradedActivity[];
+};
 
 export type Occurrence = {
   ref: string;
@@ -31,6 +53,7 @@ export type Occurrence = {
   content: string | null;
   description: string | null;
   students: Participant[];
+  record: SessionRecord | null;
 };
 
 type Series = Recurrence & { id: string; kind: SessionKind };
@@ -116,6 +139,7 @@ function projectOccurrence(series: Series & { students: Participant[] }, date: I
     content: null,
     description: null,
     students: series.students,
+    record: null,
   };
 }
 
@@ -148,9 +172,18 @@ async function loadSeries(db: Queryable, userId: string, from: IsoDate, to: IsoD
 
 async function loadSessions(db: Queryable, userId: string, from: IsoDate, to: IsoDate) {
   const rows = await db
-    .select({ session: tutoringSessions, intervalWeeks: tutoringSeries.intervalWeeks })
+    .select({
+      session: tutoringSessions,
+      intervalWeeks: tutoringSeries.intervalWeeks,
+      record: {
+        outcome: sessionRecords.outcome,
+        workedContent: sessionRecords.workedContent,
+        notes: sessionRecords.notes,
+      },
+    })
     .from(tutoringSessions)
     .leftJoin(tutoringSeries, eq(tutoringSeries.id, tutoringSessions.seriesId))
+    .leftJoin(sessionRecords, eq(sessionRecords.sessionId, tutoringSessions.id))
     .where(
       and(
         eq(tutoringSessions.userId, userId),
@@ -160,18 +193,63 @@ async function loadSessions(db: Queryable, userId: string, from: IsoDate, to: Is
         ),
       ),
     );
+  const sessionIds = rows.map(({ session }) => session.id);
   const participants = await db
-    .select({ ownerId: sessionParticipants.sessionId, id: students.id, fullName: students.fullName })
+    .select({
+      ownerId: sessionParticipants.sessionId,
+      id: students.id,
+      fullName: students.fullName,
+      absent: sessionParticipants.absent,
+    })
     .from(sessionParticipants)
     .innerJoin(students, eq(students.id, sessionParticipants.studentId))
-    .where(and(eq(sessionParticipants.userId, userId), inArray(sessionParticipants.sessionId, rows.map(({ session }) => session.id))))
+    .where(and(eq(sessionParticipants.userId, userId), inArray(sessionParticipants.sessionId, sessionIds)))
     .orderBy(asc(students.fullName));
-  return rows.map(({ session, intervalWeeks }) =>
-    toOccurrence(session, intervalWeeks, participantsOf(participants, session.id)),
-  );
+  const activities = await loadActivities(db, userId, sessionIds);
+
+  return rows.map(({ session, intervalWeeks, record }) => {
+    const attending = participants.filter(({ ownerId }) => ownerId === session.id);
+    return {
+      ...toOccurrence(session, intervalWeeks, participantsOf(attending, session.id)),
+      record: record && {
+        ...record,
+        absentStudentIds: attending.filter(({ absent }) => absent).map(({ id }) => id),
+        activities: activities.filter(({ sessionId }) => sessionId === session.id).map(withoutSession),
+      },
+    };
+  });
 }
 
-function toOccurrence(row: SessionRow, intervalWeeks: number | null, participants: Participant[]): Occurrence {
+export function loadActivities(db: Queryable, userId: string, sessionIds: string[]) {
+  return db
+    .select({
+      sessionId: gradedActivities.sessionId,
+      id: gradedActivities.id,
+      studentId: gradedActivities.studentId,
+      kind: gradedActivities.kind,
+      status: gradedActivities.status,
+      supportScore: gradedActivities.supportScore,
+      notes: gradedActivities.notes,
+    })
+    .from(gradedActivities)
+    .where(and(eq(gradedActivities.userId, userId), inArray(gradedActivities.sessionId, sessionIds)))
+    .orderBy(asc(gradedActivities.createdAt), asc(gradedActivities.id));
+}
+
+export const withoutSession = ({
+  id,
+  studentId,
+  kind,
+  status,
+  supportScore,
+  notes,
+}: GradedActivity & { sessionId: string }): GradedActivity => ({ id, studentId, kind, status, supportScore, notes });
+
+function toOccurrence(
+  row: SessionRow,
+  intervalWeeks: number | null,
+  participants: Participant[],
+): Omit<Occurrence, "record"> {
   return {
     ref: row.seriesId && row.seriesDate ? occurrenceRef(row.seriesId, row.seriesDate) : row.id,
     sessionId: row.id,

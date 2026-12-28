@@ -38,6 +38,7 @@ export function updateSession(db: Database, userId: string, ref: string, changes
     if (current.status === "cancelled") {
       throw new DomainError("session_cancelled", "Essa monitoria foi cancelada e não pode ser alterada.");
     }
+    assertNotRecorded(current);
 
     const { studentIds = current.students.map(({ id }) => id), ...fields } = changes;
     const next = { ...pickFields(current), ...fields };
@@ -62,17 +63,18 @@ export function cancelSession(db: Database, userId: string, ref: string) {
 }
 
 export async function cancelOccurrence(tx: Queryable, userId: string, occurrence: Occurrence) {
+  assertNotRecorded(occurrence);
   const sessionId = await saveOccurrence(tx, userId, occurrence);
   await tx.update(tutoringSessions).set({ status: "cancelled" }).where(ownSession(userId, sessionId));
 }
 
-async function requireOccurrence(tx: Queryable, userId: string, ref: string) {
+export async function requireOccurrence(tx: Queryable, userId: string, ref: string) {
   const occurrence = await findOccurrence(tx, userId, ref);
   if (!occurrence) throw new DomainError("not_found", "Monitoria não encontrada.");
   return occurrence;
 }
 
-async function saveOccurrence(tx: Queryable, userId: string, occurrence: Occurrence) {
+export async function saveOccurrence(tx: Queryable, userId: string, occurrence: Occurrence) {
   if (occurrence.sessionId) return occurrence.sessionId;
   const { seriesId, seriesDate } = occurrence;
   const [{ id }] = await tx
@@ -101,6 +103,15 @@ const pickFields = ({ date, hour, kind, content, description }: Occurrence) => (
   content,
   description,
 });
+
+function assertNotRecorded({ record, date, hour }: Occurrence) {
+  if (record) {
+    throw new DomainError("session_recorded", "Essa monitoria já tem registro. Remova o registro para alterá-la.", {
+      date,
+      hour,
+    });
+  }
+}
 
 function assertIdentified(studentIds: string[], description?: string | null) {
   if (studentIds.length === 0 && !description) {

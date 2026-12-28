@@ -1,5 +1,6 @@
 import { sql } from "drizzle-orm";
 import {
+  boolean,
   check,
   date,
   foreignKey,
@@ -25,6 +26,17 @@ export const sessionKind = professionalSchema.enum("session_kind", [
 ]);
 
 export const sessionStatus = professionalSchema.enum("session_status", ["scheduled", "cancelled"]);
+
+export const recordOutcome = professionalSchema.enum("record_outcome", ["completed", "missed"]);
+
+export const gradedActivityKind = professionalSchema.enum("graded_activity_kind", [
+  "exam",
+  "makeup_exam",
+  "recovery",
+  "activity",
+]);
+
+export const gradedActivityStatus = professionalSchema.enum("graded_activity_status", ["pending", "delivered"]);
 
 const id = () => uuid("id").primaryKey().defaultRandom();
 const createdAt = () => timestamp("created_at", { withTimezone: true }).notNull().defaultNow();
@@ -169,6 +181,7 @@ export const sessionParticipants = professionalSchema.table(
     sessionId: uuid("session_id").notNull(),
     studentId: uuid("student_id").notNull(),
     userId: userId(),
+    absent: boolean("absent").notNull().default(false),
   },
   (table) => [
     primaryKey({ columns: [table.sessionId, table.studentId] }),
@@ -182,6 +195,58 @@ export const sessionParticipants = professionalSchema.table(
       name: "session_participants_student_fk",
       columns: [table.studentId, table.userId],
       foreignColumns: [students.id, students.userId],
+    }).onDelete("cascade"),
+  ],
+);
+
+export const sessionRecords = professionalSchema.table(
+  "session_records",
+  {
+    sessionId: uuid("session_id").primaryKey(),
+    userId: userId(),
+    outcome: recordOutcome("outcome").notNull(),
+    workedContent: text("worked_content"),
+    notes: text("notes"),
+    createdAt: createdAt(),
+  },
+  (table) => [
+    unique("session_records_session_user_key").on(table.sessionId, table.userId),
+    check(
+      "session_records_missed_check",
+      sql`${table.outcome} <> 'missed' or ${table.workedContent} is null`,
+    ),
+    foreignKey({
+      name: "session_records_session_fk",
+      columns: [table.sessionId, table.userId],
+      foreignColumns: [tutoringSessions.id, tutoringSessions.userId],
+    }).onDelete("cascade"),
+  ],
+);
+
+export const gradedActivities = professionalSchema.table(
+  "graded_activities",
+  {
+    id: id(),
+    userId: userId(),
+    sessionId: uuid("session_id").notNull(),
+    studentId: uuid("student_id").notNull(),
+    kind: gradedActivityKind("kind").notNull(),
+    status: gradedActivityStatus("status").notNull(),
+    supportScore: text("support_score"),
+    notes: text("notes"),
+    createdAt: createdAt(),
+  },
+  (table) => [
+    index("graded_activities_session_idx").on(table.sessionId, table.studentId),
+    foreignKey({
+      name: "graded_activities_record_fk",
+      columns: [table.sessionId, table.userId],
+      foreignColumns: [sessionRecords.sessionId, sessionRecords.userId],
+    }).onDelete("cascade"),
+    foreignKey({
+      name: "graded_activities_participant_fk",
+      columns: [table.sessionId, table.studentId],
+      foreignColumns: [sessionParticipants.sessionId, sessionParticipants.studentId],
     }).onDelete("cascade"),
   ],
 );

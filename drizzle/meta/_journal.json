@@ -15,6 +15,13 @@
       "when": 1798464526371,
       "tag": "0001_tutoring_agenda",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1798464954134,
+      "tag": "0002_session_records",
+      "breakpoints": true
     }
   ]
 }
