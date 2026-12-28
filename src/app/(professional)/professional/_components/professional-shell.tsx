@@ -10,6 +10,8 @@ const SCREENS: Screen[] = [
   { href: "/professional/tomorrow", label: "Amanhã", icon: "tomorrow", onlyInMore: true },
   { href: "/professional/week", label: "Semana", icon: "week" },
   { href: "/professional/students", label: "Alunos", icon: "people" },
+  { href: "/professional/todos", label: "Afazeres", icon: "todo", onlyInMore: true },
+  { href: "/professional/notes", label: "Notas livres", icon: "note", onlyInMore: true },
 ];
 
 const SETTINGS = { href: "/professional/settings", label: "Ajustes", icon: "settings" as const };

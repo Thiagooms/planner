@@ -1,6 +1,6 @@
-import { AppShell } from "@/components/app-shell";
 import { RootDocument, rootMetadata } from "@/components/root-document";
 import { requireUser } from "@/modules/identity/session";
+import { AcademicShell } from "./academic/_components/academic-shell";
 
 export const metadata = rootMetadata("Acadêmico");
 
@@ -9,9 +9,7 @@ export default async function AcademicLayout({ children }: { children: React.Rea
 
   return (
     <RootDocument module="academic">
-      <AppShell userName={user.name} screens={[{ href: "/academic", label: "Hoje", icon: "today" }]}>
-        {children}
-      </AppShell>
+      <AcademicShell userName={user.name}>{children}</AcademicShell>
     </RootDocument>
   );
 }

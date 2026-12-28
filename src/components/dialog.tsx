@@ -7,10 +7,11 @@ type DialogProps = {
   title: string;
   onClose: () => void;
   step?: string;
+  ignoresBackdrop?: boolean;
   children: (close: () => void) => ReactNode;
 };
 
-export function Dialog({ title, onClose, step, children }: DialogProps) {
+export function Dialog({ title, onClose, step, ignoresBackdrop = false, children }: DialogProps) {
   const titleId = useId();
   const [dialog, setDialog] = useState<HTMLDialogElement | null>(null);
   const close = () => dialog?.close();
@@ -23,7 +24,7 @@ export function Dialog({ title, onClose, step, children }: DialogProps) {
   }, [dialog, step]);
 
   function closeOnBackdrop({ target, currentTarget, clientX, clientY }: MouseEvent<HTMLDialogElement>) {
-    if (target !== currentTarget) return;
+    if (ignoresBackdrop || target !== currentTarget) return;
     const { left, right, top, bottom } = currentTarget.getBoundingClientRect();
     if (clientX < left || clientX > right || clientY < top || clientY > bottom) close();
   }

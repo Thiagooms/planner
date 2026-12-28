@@ -4,7 +4,8 @@ import { clockInSaoPaulo } from "@/lib/calendar";
 import { dayPeriodAt } from "@/lib/day-period";
 import { fontVariables } from "./fonts";
 
-type RootDocumentProps = { module: "professional" | "academic"; children: React.ReactNode };
+export type ModuleName = "professional" | "academic";
+type RootDocumentProps = { module: ModuleName; children: React.ReactNode };
 
 const NAV_SCRIPT = `document.documentElement.dataset.nav = matchMedia("(min-width: 70rem)").matches ? "open" : "rail";`;
 

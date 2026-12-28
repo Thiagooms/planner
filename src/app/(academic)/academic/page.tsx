@@ -14,7 +14,7 @@ export default async function AcademicTodayPage() {
       </header>
       <section className="panel message">
         <h2 className="display message-title">O módulo Acadêmico ainda não está pronto</h2>
-        <p>Disciplinas, avaliações, notas e faltas vão aparecer aqui.</p>
+        <p>Disciplinas, avaliações, notas e faltas vão aparecer aqui. Afazeres e notas livres já podem ser usados.</p>
       </section>
     </div>
   );
