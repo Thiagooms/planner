@@ -59,6 +59,38 @@ export function TextAreaField({
   );
 }
 
+type SelectFieldProps = {
+  label: string;
+  groupLabel: string;
+  options: { value: number; label: string }[];
+  value: number;
+  onChange: (value: number) => void;
+};
+
+export function SelectField({ label, groupLabel, options, value, onChange }: SelectFieldProps) {
+  const id = useId();
+  return (
+    <div className="flex items-center gap-2">
+      <label className="field-label" htmlFor={id}>
+        <span className="sr-only">{groupLabel}, </span>
+        {label}
+      </label>
+      <select
+        className="field-control"
+        id={id}
+        value={value}
+        onChange={(event) => onChange(Number(event.target.value))}
+      >
+        {options.map((option) => (
+          <option key={option.value} value={option.value}>
+            {option.label}
+          </option>
+        ))}
+      </select>
+    </div>
+  );
+}
+
 type Choice<Value> = { value: Value; label: string; disabled?: boolean };
 type ChoiceGroupProps<Value> = {
   legend: string;

@@ -11,6 +11,8 @@ const SCREENS = [
   { href: "/professional/students", label: "Alunos", icon: "people" as const },
 ];
 
+const SETTINGS = { href: "/professional/settings", label: "Ajustes", icon: "settings" as const };
+
 type ProfessionalShellProps = { userName: string; children: ReactNode };
 
 export function ProfessionalShell(props: ProfessionalShellProps) {
@@ -29,6 +31,7 @@ function ShellWithAction({ userName, children }: ProfessionalShellProps) {
     <AppShell
       userName={userName}
       screens={SCREENS}
+      settings={SETTINGS}
       primaryAction={{ label: "Nova monitoria", onClick: () => openNewSession() }}
     >
       {children}

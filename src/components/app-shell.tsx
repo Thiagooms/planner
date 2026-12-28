@@ -12,6 +12,7 @@ type Screen = { href: string; label: string; icon: IconName };
 type AppShellProps = {
   userName: string;
   screens: Screen[];
+  settings?: Screen;
   primaryAction?: { label: string; onClick: () => void };
   children: ReactNode;
 };
@@ -25,7 +26,7 @@ const SCREENS_BEFORE_ACTION = 2;
 const isScreenActive = (pathname: string, href: string) =>
   MODULES.some((module) => module.href === href) ? pathname === href : pathname.startsWith(href);
 
-export function AppShell({ userName, screens, primaryAction, children }: AppShellProps) {
+export function AppShell({ userName, screens, settings, primaryAction, children }: AppShellProps) {
   const pathname = usePathname();
   const [isMoreOpen, setIsMoreOpen] = useState(false);
 
@@ -50,6 +51,19 @@ export function AppShell({ userName, screens, primaryAction, children }: AppShel
     </li>
   );
 
+  const navLink = ({ href, label, icon }: Screen, onClick?: () => void) => (
+    <Link
+      className="nav-link"
+      href={href}
+      title={label}
+      aria-current={isScreenActive(pathname, href) ? "page" : undefined}
+      onClick={onClick}
+    >
+      <Icon name={icon} />
+      <span className="rail-hide">{label}</span>
+    </Link>
+  );
+
   return (
     <div className="app">
       <header className="topbar">{moduleSwitch}</header>
@@ -69,22 +83,13 @@ export function AppShell({ userName, screens, primaryAction, children }: AppShel
         )}
         <nav id="sidebar-nav" aria-label="Telas do módulo">
           <ul className="nav-list">
-            {screens.map(({ href, label, icon }) => (
-              <li key={href}>
-                <Link
-                  className="nav-link"
-                  href={href}
-                  title={label}
-                  aria-current={isScreenActive(pathname, href) ? "page" : undefined}
-                >
-                  <Icon name={icon} />
-                  <span className="rail-hide">{label}</span>
-                </Link>
-              </li>
+            {screens.map((screen) => (
+              <li key={screen.href}>{navLink(screen)}</li>
             ))}
           </ul>
         </nav>
         <div className="sidebar-foot grid gap-2">
+          {settings && navLink(settings)}
           <p className="panel-note rail-hide">{userName}</p>
           <SignOutButton />
         </div>
@@ -116,8 +121,9 @@ export function AppShell({ userName, screens, primaryAction, children }: AppShel
       </nav>
       {isMoreOpen && (
         <Dialog title="Mais" onClose={() => setIsMoreOpen(false)}>
-          {() => (
+          {(close) => (
             <div className="form">
+              {settings && navLink(settings, close)}
               <p>Conta de {userName}</p>
               <SignOutButton />
             </div>

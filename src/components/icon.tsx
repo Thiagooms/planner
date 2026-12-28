@@ -44,6 +44,11 @@ const ICONS = {
   ),
   undo: <path d="M8 5 4 9l4 4M4 9h10a5.500 5.500 0 0 1 0 11H9"/>,
   warning: <path d="M12 4 2.800 20h18.400zM12 10v4.500M12 17.300v.100"/>,
+  settings: (
+    <>
+      <path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/>
+    </>
+  ),
 };
 
 export type IconName = keyof typeof ICONS;
