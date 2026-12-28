@@ -94,7 +94,7 @@ Prioridades:
 | --- | --- | --- | --- |
 | ACA-01 | Cadastrar semestre com início, fim e dias sem aula | P3 | Decidido |
 | ACA-02 | Cadastrar disciplina com professor, sala, cor e horários semanais | P3 | Decidido; cor proposta |
-| ACA-03 | Exibir Hoje e Semana com aulas e avaliações. Os blocos de estudo entram com ACA-09 | P3 | Decidido |
+| ACA-03 | Exibir Hoje e Semana com aulas, avaliações e blocos de estudo | P3 | Decidido |
 | ACA-04 | Exibir o Mês com as avaliações | P4 | Proposto |
 | ACA-05 | Cadastrar avaliação (prova ou trabalho) com disciplina, data, peso e situação | P3 | Decidido; peso proposto |
 | ACA-06 | Listar as próximas avaliações com contagem regressiva | P3 | Decidido |
@@ -181,13 +181,25 @@ Prioridades:
 
 **RN-35. Peso.** É opcional e vai de 1% a 100%. O sistema não exige que os pesos da disciplina somem 100%.
 
-**RN-36. Excluir na graduação.** Excluir a disciplina apaga horários, avaliações, notas e faltas. Excluir o semestre apaga também as disciplinas e os dias sem aula. As duas exclusões pedem confirmação.
+**RN-36. Excluir na graduação.** Excluir a disciplina apaga horários, avaliações, notas, faltas e blocos de estudo. Excluir o semestre apaga também as disciplinas e os dias sem aula. As duas exclusões pedem confirmação.
 
 **RN-37. Nota.** Vai de 0 a 10, com até duas casas decimais. Dar nota conclui a avaliação. Para reabrir uma avaliação com nota, é preciso apagar a nota antes.
 
 **RN-38. Registro de falta.** Cada disciplina tem um registro de falta por dia, com a quantidade de aulas perdidas, de 1 a 10. A data fica dentro do semestre e não pode ser futura. Registrar além do limite é permitido, e o sistema mostra o excesso.
 
-As regras RN-03 a RN-05, RN-08, RN-10, RN-11 e RN-15 a RN-38 são propostas.
+**RN-39. Bloco de estudo.** Vale para um dia, com início e fim, e não se repete. Pertence a uma disciplina e pode apontar para uma avaliação dela. Dois blocos não se cruzam. Um bloco pode coincidir com aula, e o sistema não impede.
+
+**RN-40. Excluir avaliação com estudo reservado.** Os blocos continuam na agenda, sem a avaliação. Desfazer a exclusão religa os blocos.
+
+**RN-41. Mês.** Mostra as semanas inteiras que tocam o mês. As contagens do cabeçalho consideram só os dias do mês. Cada dia abre a semana correspondente.
+
+**RN-42. Atividades pendentes.** A lista reúne todos os alunos, da atividade mais antiga para a mais nova. Marcar como entregue tira a atividade da lista e a mantém no histórico.
+
+**RN-43. Desfazer exclusão.** Vale para itens isolados: bloqueio, conteúdo do plano, material, avaliação, falta, dias sem aula, bloco de estudo, afazer e nota livre. Aluno, disciplina e semestre pedem confirmação antes e não podem ser desfeitos, porque apagam outros dados junto. Um bloqueio só volta se nenhuma monitoria tiver sido marcada no período.
+
+**RN-44. Pedido para IA.** O texto é montado no navegador e copiado pelo usuário; o sistema não o guarda nem o envia. O nome e os sobrenomes do aluno são trocados por "o aluno", com ou sem acento. Nomes de outras pessoas não são reconhecidos, e a tela orienta a não escrevê-los.
+
+As regras RN-03 a RN-05, RN-08, RN-10, RN-11 e RN-15 a RN-44 são propostas.
 
 ## 5. Requisitos não funcionais
 
@@ -331,6 +343,7 @@ erDiagram
 - `SessionMaterial` pertence à monitoria. Anotar material em uma ocorrência da recorrência grava essa ocorrência.
 - `ClassMeeting` não é tabela: as aulas são calculadas na leitura, a partir de `ClassSchedule`, do semestre e dos dias sem aula (RN-31).
 - A média e as faltas restantes não são guardadas. São calculadas na leitura, em `src/modules/academic/grades.ts` e `presentation.ts`.
+- `StudyBlock` guarda a disciplina e a avaliação. O banco garante que a avaliação é da mesma disciplina e do mesmo usuário.
 - Os horários da graduação são guardados em minutos do dia, porque as aulas podem não começar em hora cheia.
 - Afazeres e notas livres são as tabelas `todos` e `notes` de cada schema. O código é um só, em `src/modules/notebook`, e recebe a tabela do módulo.
 

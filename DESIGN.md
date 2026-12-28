@@ -423,6 +423,22 @@ Cada dia é uma linha e cada horário é uma coluna, porque a janela tem poucas 
 - O dia atual leva a etiqueta "Hoje".
 - Uma monitoria cancelada devolve o horário a livre.
 
+### Mês
+
+Uma grade só para os dois módulos. O dia inteiro é um link para a semana dele, e nada se edita no mês.
+
+- Em contêiner largo, o dia lista até quatro itens e resume o resto em "Mais 2". Em contêiner estreito, mostra a quantidade.
+- No Profissional, o item traz ícone do tipo, hora, primeiro nome e ícone da situação. O bloqueio usa cadeado e texto.
+- No Acadêmico, o item traz sigla, cor da disciplina e nome da avaliação. Dias sem aula usam ícone e texto.
+- O dia atual tem borda e número preenchido. Dias de outro mês ficam sem borda e em `color.text-soft`.
+- O nome acessível do dia traz a data por extenso e os itens completos.
+- Com o texto muito ampliado no celular, a grade vira uma lista de dias com a data escrita.
+
+### Atividades pendentes
+
+- Uma linha por atividade, com aluno, tipo, data, pontuação de apoio e observação. O nome leva à página do aluno.
+- "Marcar como entregue" tira a linha, leva o foco ao título e oferece "Desfazer".
+
 ### Nova monitoria
 
 Existe para cumprir a meta de 15 segundos no celular. Dia, hora, tipo e repetição chegam preenchidos, e o único campo que exige digitação é o do aluno.
@@ -445,6 +461,11 @@ A fila tem duas colunas para mostrar a regra mais difícil do produto: as datas 
 - Conteúdo já trabalhado aparece sem ação. A lista mostra os três últimos.
 - Se a mudança atingir uma monitoria com outros alunos, um diálogo de confirmação mostra a data e os nomes antes de aplicar.
 
+### Pedido para IA
+
+- Abre com nível e próximo conteúdo do aluno preenchidos. O texto final aparece inteiro antes de copiar.
+- A confirmação da cópia fica dentro do diálogo. Se o navegador negar a cópia, o texto é selecionado e a tela diz como copiar.
+
 ### Cartão de disciplina
 
 Lombada com a sigla, nome, professor, sala, horários, próxima avaliação, média e faltas.
@@ -461,8 +482,15 @@ O painel usa o `fill` da disciplina e é o único preenchido da tela. Traz o nú
 
 - A régua mostra os últimos sete dias até a data, com os blocos de estudo reservados. Só aparece quando faltam seis dias ou menos.
 - Na véspera, o texto é "Amanhã". No dia, "Hoje". O número some nos dois casos.
+- O dia com estudo reservado leva o ícone de livro aberto, e o nome acessível traz a quantidade de blocos.
 - As avaliações seguintes ficam em lista, com sigla, data e dias restantes.
 - Sem blocos de estudo cadastrados, a régua mostra só os dias e a avaliação.
+
+### Bloco de estudo
+
+- Aparece em Hoje e Semana na ordem do horário, como "Estudar" e a disciplina, com o fim e a avaliação embaixo.
+- "Reservar estudo" abre com a próxima avaliação escolhida. Aberto pela Semana, usa o dia atual ou a segunda-feira da semana exibida.
+- Só o bloco de estudo tem "Editar" na agenda, porque aulas e avaliações se editam nas próprias telas.
 
 ### Lista de avaliações
 
@@ -486,7 +514,8 @@ Agrupada em "Falta dar baixa", "Próximas" e "Concluídas". Cada item tem sigla,
 - Fica acima da barra inferior no celular e no rodapé em telas maiores.
 - Some após `duration.toast`, e a contagem para enquanto o ponteiro ou o foco estiver nele.
 - É anunciado por uma região `status` e não rouba o foco.
-- Toda ação do aviso precisa existir em outro lugar da tela. Erros nunca aparecem só em aviso.
+- Dentro de um diálogo, "Desfazer" aparece no próprio diálogo, porque o aviso fica fora do alcance enquanto ele está aberto.
+- Toda ação do aviso precisa existir em outro lugar da tela, exceto desfazer uma exclusão. Erros nunca aparecem só em aviso.
 
 ### Vazio, erro e carregando
 
