@@ -9,11 +9,14 @@ import { getAcademicDay } from "@/modules/academic/agenda";
 import { listAssessments, type Assessment } from "@/modules/academic/assessments";
 import { countdownLabel } from "@/modules/academic/presentation";
 import { listSemesters } from "@/modules/academic/semesters";
+import { listStudyBlocks } from "@/modules/academic/study-blocks";
 import { requireUser } from "@/modules/identity/session";
 import { CourseCode } from "./_components/course-code";
 import { DayAgenda } from "./_components/day-agenda";
+import { loadStudyOptions } from "./_components/load-study-options";
 import { NextAssessment } from "./_components/next-assessment";
 import { NoSemester } from "./_components/no-semester";
+import { ReserveStudyButton } from "./_components/study-dialog";
 
 export const metadata: Metadata = { title: "Hoje" };
 
@@ -35,6 +38,10 @@ export default async function AcademicTodayPage() {
     listAssessments(db, user.id, { from: today, status: "pending" }),
   ]);
   const [next, ...following] = upcoming;
+  const [studyOptions, studyBlocks] = await Promise.all([
+    loadStudyOptions(user.id, semesters, today),
+    next ? listStudyBlocks(db, user.id, { assessmentId: next.id }) : [],
+  ]);
 
   return (
     <div className="view">
@@ -49,14 +56,18 @@ export default async function AcademicTodayPage() {
       ) : (
         <>
           <div className={next ? "columns columns-even" : undefined}>
-            {next && <NextAssessment assessment={next} today={today} />}
+            {next && <NextAssessment assessment={next} studyBlocks={studyBlocks} today={today} />}
             <section className="panel" aria-labelledby="agenda-title">
               <div className="panel-header">
                 <h2 className="display panel-title" id="agenda-title">
                   Agenda de hoje
                 </h2>
+                <ReserveStudyButton
+                  options={studyOptions}
+                  suggestion={{ date: today, courseId: next?.courseId, assessmentId: next?.id }}
+                />
               </div>
-              <DayAgenda day={day} />
+              <DayAgenda day={day} studyOptions={studyOptions} />
             </section>
           </div>
           {following.length > 0 && (

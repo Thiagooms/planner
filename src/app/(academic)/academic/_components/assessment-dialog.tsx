@@ -1,13 +1,11 @@
 "use client";
 
-import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
 import { Dialog } from "@/components/dialog";
 import { ChoiceGroup, FormError, SelectInput, SubmitButton, TextField } from "@/components/form";
-import { useToast } from "@/components/toast";
 import { useSave } from "@/components/use-save";
 import { focusViewTitle } from "@/components/view-title";
-import { callApi, errorMessage } from "@/lib/api-client";
+import { callApi } from "@/lib/api-client";
 import { parseTimeValue, toTimeValue } from "@/lib/date-format";
 import type { Assessment, AssessmentInput } from "@/modules/academic/assessments";
 import { ASSESSMENT_KINDS, formatGrade, parseGrade } from "@/modules/academic/presentation";
@@ -33,8 +31,6 @@ export function NewAssessmentButton({ courses }: { courses: CourseOption[] }) {
 }
 
 export function AssessmentDialog({ courses, assessment, onClose }: AssessmentDialogProps) {
-  const router = useRouter();
-  const notify = useToast();
   const { save, isPending, error } = useSave();
   const [kind, setKind] = useState<AssessmentInput["kind"]>(assessment?.kind ?? "exam");
   const [courseId, setCourseId] = useState(assessment?.courseId ?? courses[0].id);
@@ -81,17 +77,21 @@ export function AssessmentDialog({ courses, assessment, onClose }: AssessmentDia
 
   function remove({ id, title, date, startMinute, weight, status, grade, ...rest }: Assessment, close: () => void) {
     const copy = { title, date, startMinute, weight, status, grade, kind: rest.kind, courseId: rest.courseId };
+    let studyBlockIds: string[] = [];
     void save(
-      () => callApi("DELETE", `academic/assessments/${id}`),
+      async () => {
+        ({ studyBlockIds } = await callApi<{ studyBlockIds: string[] }>("DELETE", `academic/assessments/${id}`));
+      },
       "Avaliação excluída.",
       () => {
         close();
         focusViewTitle();
       },
-      () => {
-        callApi("POST", "academic/assessments", copy)
-          .then(() => router.refresh())
-          .catch((failure) => notify(errorMessage(failure)));
+      async () => {
+        const { id: assessmentId } = await callApi<{ id: string }>("POST", "academic/assessments", copy);
+        await Promise.all(
+          studyBlockIds.map((blockId) => callApi("PATCH", `academic/study-blocks/${blockId}`, { assessmentId })),
+        );
       },
     );
   }

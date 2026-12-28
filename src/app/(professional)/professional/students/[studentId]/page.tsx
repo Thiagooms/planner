@@ -12,6 +12,7 @@ import { ACTIVITY_KINDS, ACTIVITY_STATUSES, describeStudent, KINDS } from "@/mod
 import { getStudentPlan } from "@/modules/professional/plans";
 import { ActivityStatusButton } from "../../_components/activity-status-button";
 import { DeleteStudentButton } from "../../_components/delete-student-button";
+import { ExerciseRequestButton } from "../../_components/exercise-request-dialog";
 import { PlanPanel } from "../../_components/plan-panel";
 import { StudentButton } from "../../_components/student-dialog";
 
@@ -36,6 +37,8 @@ export default async function StudentPage({ params }: PageProps<"/professional/s
 
   const today = todayInSaoPaulo();
   const plan = await getStudentPlan(db, user.id, student.id, today);
+  const nextTopic = [...plan.slots.map(({ topic }) => topic), ...plan.undated].find(Boolean)?.title;
+  const lastContent = entries.find(({ workedContent }) => workedContent)?.workedContent;
 
   return (
     <div className="view">
@@ -45,6 +48,11 @@ export default async function StudentPage({ params }: PageProps<"/professional/s
           <p>{describeStudent(student)}</p>
         </div>
         <div className="flex flex-wrap gap-2">
+          <ExerciseRequestButton
+            fullName={student.fullName}
+            level={student.englishLevel}
+            topic={nextTopic ?? lastContent ?? null}
+          />
           <StudentButton label="Editar cadastro" student={student} />
           <DeleteStudentButton studentId={student.id} fullName={student.fullName} />
         </div>

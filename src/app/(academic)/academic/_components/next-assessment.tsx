@@ -1,10 +1,14 @@
 import { Icon } from "@/components/icon";
 import { daysBetween } from "@/lib/calendar";
+import { count } from "@/lib/count";
 import { formatDayChoice, formatDayTitle, formatTime } from "@/lib/date-format";
 import type { Assessment } from "@/modules/academic/assessments";
+import type { StudyBlock } from "@/modules/academic/study-blocks";
 import { ASSESSMENT_KINDS, countdownLabel, runwayTo } from "@/modules/academic/presentation";
 
-export function NextAssessment({ assessment, today }: { assessment: Assessment; today: string }) {
+type NextAssessmentProps = { assessment: Assessment; studyBlocks: StudyBlock[]; today: string };
+
+export function NextAssessment({ assessment, studyBlocks, today }: NextAssessmentProps) {
   const { title, course, date, startMinute, weight, kind } = assessment;
   const days = daysBetween(today, date);
   const time = startMinute === null ? "" : `, às ${formatTime(startMinute)}`;
@@ -39,10 +43,15 @@ export function NextAssessment({ assessment, today }: { assessment: Assessment; 
         <ol className="runway" aria-label="Dias até a avaliação">
           {runway.map((day) => {
             const [weekday, dayOfMonth] = formatDayChoice(day).split(" ");
+            const reserved = studyBlocks.filter((block) => block.date === day).length;
             return (
               <li key={day} data-target={day === date ? "" : undefined} aria-current={day === today ? "date" : undefined}>
                 <span>{day === today ? "Hoje" : weekday}</span>
                 <strong>{dayOfMonth}</strong>
+                {reserved > 0 && <Icon name="study" />}
+                {reserved > 0 && (
+                  <span className="sr-only">{count(reserved, "bloco de estudo", "blocos de estudo")}</span>
+                )}
                 {day === date && <Icon name="exam" />}
                 {day === date && <span className="sr-only">{title}</span>}
               </li>

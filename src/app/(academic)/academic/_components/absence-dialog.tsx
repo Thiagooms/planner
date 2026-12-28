@@ -3,6 +3,7 @@
 import { useRef, useState, type FormEvent } from "react";
 import { Dialog } from "@/components/dialog";
 import { FormError, SubmitButton, TextField } from "@/components/form";
+import { UndoNotice } from "@/components/undo-notice";
 import { useSave } from "@/components/use-save";
 import { callApi } from "@/lib/api-client";
 import { formatDayTitle } from "@/lib/date-format";
@@ -42,6 +43,7 @@ export function AbsenceButton({ course, absences, semester, today }: AbsenceButt
 function AbsencePanel({ course, absences, semester, today }: AbsenceButtonProps) {
   const { save, isPending, error } = useSave();
   const [errors, setErrors] = useState<{ date?: string; classCount?: string }>({});
+  const [removed, setRemoved] = useState<Absence | null>(null);
   const form = useRef<HTMLFormElement>(null);
   const lastDay = today < semester.endsOn ? today : semester.endsOn;
   const used = absences.reduce((total, { classCount }) => total + classCount, 0);
@@ -63,15 +65,28 @@ function AbsencePanel({ course, absences, semester, today }: AbsenceButtonProps)
       event.currentTarget.querySelector<HTMLInputElement>(`[name="${invalid}"]`)?.focus();
       return;
     }
-    void save(
-      () => callApi("POST", `academic/courses/${course.id}/absences`, { date, classCount }),
-      "Falta registrada.",
-      focusDate,
-    );
+    void add({ date, classCount }, "Falta registrada.");
   }
 
-  const remove = ({ id }: Absence) =>
-    save(() => callApi("DELETE", `academic/absences/${id}`), "Falta removida.", focusDate);
+  const add = ({ date, classCount }: Pick<Absence, "date" | "classCount">, message: string) =>
+    save(
+      () => callApi("POST", `academic/courses/${course.id}/absences`, { date, classCount }),
+      message,
+      () => {
+        setRemoved(null);
+        focusDate();
+      },
+    );
+
+  const remove = (absence: Absence) =>
+    save(
+      () => callApi("DELETE", `academic/absences/${absence.id}`),
+      "Falta removida.",
+      () => {
+        setRemoved(absence);
+        focusDate();
+      },
+    );
 
   return (
     <div className="grid gap-4" data-hue={course.hue}>
@@ -102,6 +117,11 @@ function AbsencePanel({ course, absences, semester, today }: AbsenceButtonProps)
           <SubmitButton isPending={isPending}>Registrar falta</SubmitButton>
         </div>
       </form>
+      <UndoNotice
+        message={removed && `Falta removida: ${formatDayTitle(removed.date)}.`}
+        isPending={isPending}
+        onUndo={() => removed && add(removed, "Falta devolvida.")}
+      />
       {absences.length > 0 && (
         <ul className="rows" aria-label="Faltas registradas">
           {absences.map((absence) => (

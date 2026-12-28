@@ -1,9 +1,10 @@
 import type { Metadata } from "next";
 import { ViewTitle } from "@/components/view-title";
-import { WeekNav } from "@/components/week-nav";
+import { WeekNav } from "@/components/period-nav";
 import { db } from "@/db";
 import { clockInSaoPaulo, isIsoDate } from "@/lib/calendar";
 import { formatWeekTitle } from "@/lib/date-format";
+import { count } from "@/lib/count";
 import { requireUser } from "@/modules/identity/session";
 import { getWeek } from "@/modules/professional/agenda";
 import { listBlocks } from "@/modules/professional/blocks";
@@ -13,8 +14,6 @@ import { SessionCard } from "../_components/session-card";
 import { WeekGrid } from "../_components/week-grid";
 
 export const metadata: Metadata = { title: "Semana" };
-
-const count = (total: number, singular: string, plural: string) => `${total} ${total === 1 ? singular : plural}`;
 
 export default async function WeekPage({ searchParams }: PageProps<"/professional/week">) {
   const user = await requireUser();

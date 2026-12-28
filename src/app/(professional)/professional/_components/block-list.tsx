@@ -1,9 +1,8 @@
 "use client";
 
-import { useRouter } from "next/navigation";
 import { FormError } from "@/components/form";
-import { useToast } from "@/components/toast";
-import { useSubmit } from "@/components/use-submit";
+import { useSave } from "@/components/use-save";
+import { focusViewTitle } from "@/components/view-title";
 import { callApi } from "@/lib/api-client";
 import { formatDayTitle } from "@/lib/date-format";
 import type { BlockedPeriod } from "@/modules/professional/occurrences";
@@ -12,16 +11,17 @@ const describeHours = ({ startHour, endHour }: BlockedPeriod) =>
   startHour === 0 && endHour === 24 ? "Dia inteiro" : `Das ${startHour}h às ${endHour}h`;
 
 export function BlockList({ blocks }: { blocks: BlockedPeriod[] }) {
-  const router = useRouter();
-  const notify = useToast();
-  const { submit, isPending, error } = useSubmit();
+  const { save, isPending, error } = useSave();
 
-  const remove = (block: BlockedPeriod) =>
-    submit(async () => {
-      await callApi("DELETE", `professional/blocks/${block.id}`);
-      router.refresh();
-      notify("Bloqueio removido.");
-    });
+  function remove({ id, ...period }: BlockedPeriod) {
+    const path = `professional/blocks/${id}`;
+    void save(
+      () => callApi("DELETE", path),
+      "Bloqueio removido.",
+      focusViewTitle,
+      () => callApi("PUT", path, period),
+    );
+  }
 
   if (blocks.length === 0) return <p className="panel-note">Nenhum período bloqueado nesta semana.</p>;
 

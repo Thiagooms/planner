@@ -43,11 +43,12 @@ export function NoClassPanel({ semester, periods }: NoClassPanelProps) {
     );
   }
 
-  const remove = (period: NoClassPeriod) =>
+  const remove = ({ id, startsOn, endsOn, reason }: NoClassPeriod) =>
     save(
-      () => callApi("DELETE", `academic/no-class-periods/${period.id}`),
+      () => callApi("DELETE", `academic/no-class-periods/${id}`),
       "Dias sem aula removidos.",
       () => document.getElementById("no-class-title")?.focus(),
+      () => callApi("POST", `academic/semesters/${semester.id}/no-class-periods`, { startsOn, endsOn, reason }),
     );
 
   return (

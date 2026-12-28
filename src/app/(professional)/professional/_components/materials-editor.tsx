@@ -3,6 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useRef, useState, type Dispatch, type FormEvent, type SetStateAction } from "react";
 import { FormError, SubmitButton, TextField } from "@/components/form";
+import { UndoNotice } from "@/components/undo-notice";
 import { useSubmit } from "@/components/use-submit";
 import { callApi } from "@/lib/api-client";
 import type { Material } from "@/modules/professional/occurrences";
@@ -21,15 +22,31 @@ export function MaterialsEditor({ sessionRef, materials, setMaterials }: Materia
   const { submit, isPending, error } = useSubmit();
   const [isAdding, setIsAdding] = useState(false);
   const [errors, setErrors] = useState<{ label?: string; url?: string }>({});
+  const [removed, setRemoved] = useState<Material | null>(null);
   const title = useRef<HTMLHeadingElement>(null);
 
   const replace = (changed: Material) =>
     setMaterials((current) => current.map((material) => (material.id === changed.id ? changed : material)));
 
-  const remove = async (id: string) => {
-    await callApi("DELETE", `professional/materials/${id}`);
-    setMaterials((current) => current.filter((material) => material.id !== id));
+  const create = async (input: Pick<Material, "label" | "url">) => {
+    const material = await callApi<Material>("POST", `professional/sessions/${sessionRef}/materials`, input);
+    setMaterials((current) => [...current, material]);
+    setRemoved(null);
+    return material;
+  };
+
+  const remove = async (material: Material) => {
+    await callApi("DELETE", `professional/materials/${material.id}`);
+    setMaterials((current) => current.filter(({ id }) => id !== material.id));
+    setRemoved(material);
     title.current?.focus();
+    router.refresh();
+  };
+
+  const restore = async ({ label, url, isReady }: Material) => {
+    const { id } = await create({ label, url });
+    title.current?.focus();
+    if (isReady) replace(await callApi<Material>("PATCH", `professional/materials/${id}`, { isReady }));
     router.refresh();
   };
 
@@ -50,8 +67,7 @@ export function MaterialsEditor({ sessionRef, materials, setMaterials }: Materia
       return;
     }
     void submit(async () => {
-      const material = await callApi<Material>("POST", `professional/sessions/${sessionRef}/materials`, { label, url });
-      setMaterials((current) => [...current, material]);
+      await create({ label, url });
       form.reset();
       form.querySelector("input")?.focus();
       router.refresh();
@@ -71,7 +87,7 @@ export function MaterialsEditor({ sessionRef, materials, setMaterials }: Materia
                 className="button button-quiet button-compact"
                 type="button"
                 aria-label={`Remover ${material.label}`}
-                onClick={() => submit(() => remove(material.id))}
+                onClick={() => submit(() => remove(material))}
               >
                 Remover
               </button>
@@ -79,6 +95,11 @@ export function MaterialsEditor({ sessionRef, materials, setMaterials }: Materia
           ))}
         </ul>
       )}
+      <UndoNotice
+        message={removed && `Material removido: ${removed.label}.`}
+        isPending={isPending}
+        onUndo={() => removed && submit(() => restore(removed))}
+      />
       {isAdding ? (
         <form className="grid gap-3 pt-2" noValidate onSubmit={add}>
           <TextField

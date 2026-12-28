@@ -1,32 +1,20 @@
 "use client";
 
-import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
 import { Dialog } from "@/components/dialog";
 import { FormError, SelectInput, SubmitButton, TextField } from "@/components/form";
-import { useToast } from "@/components/toast";
-import { useSubmit } from "@/components/use-submit";
+import { useSave } from "@/components/use-save";
 import { focusViewTitle } from "@/components/view-title";
 import { callApi } from "@/lib/api-client";
 
-export type EditedTopic = { id: string; title: string; position: number; total: number };
+export type EditedTopic = { studentId: string; id: string; title: string; position: number; total: number };
 
 export function TopicDialog({ topic, onClose }: { topic: EditedTopic; onClose: () => void }) {
-  const router = useRouter();
-  const notify = useToast();
-  const { submit, isPending, error } = useSubmit();
+  const { save, isPending, error } = useSave();
   const [title, setTitle] = useState(topic.title);
   const [position, setPosition] = useState(topic.position);
   const [titleError, setTitleError] = useState<string>();
   const path = `professional/plan-topics/${topic.id}`;
-
-  const run = (action: () => Promise<void>, message: string, close: () => void) =>
-    submit(async () => {
-      await action();
-      close();
-      router.refresh();
-      notify(message);
-    });
 
   function handleSubmit(event: FormEvent<HTMLFormElement>, close: () => void) {
     event.preventDefault();
@@ -36,7 +24,20 @@ export function TopicDialog({ topic, onClose }: { topic: EditedTopic; onClose: (
       return;
     }
     const changes = position === topic.position ? { title } : { title, position };
-    void run(() => callApi("PATCH", path, changes), "Plano alterado.", close);
+    void save(() => callApi("PATCH", path, changes), "Plano alterado.", close);
+  }
+
+  function remove(close: () => void) {
+    const { studentId, title: savedTitle, position: savedPosition } = topic;
+    void save(
+      () => callApi("DELETE", path),
+      "Conteúdo removido do plano.",
+      () => {
+        close();
+        focusViewTitle();
+      },
+      () => callApi("PUT", path, { studentId, title: savedTitle, position: savedPosition }),
+    );
   }
 
   return (
@@ -68,12 +69,7 @@ export function TopicDialog({ topic, onClose }: { topic: EditedTopic; onClose: (
             <button
               className="button button-quiet"
               type="button"
-              onClick={() =>
-                run(() => callApi("DELETE", path), "Conteúdo removido do plano.", () => {
-                  close();
-                  focusViewTitle();
-                })
-              }
+              onClick={() => remove(close)}
             >
               Remover do plano
             </button>

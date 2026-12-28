@@ -63,7 +63,12 @@ export function PlanPanel({ studentId, plan, today }: PlanPanelProps) {
   }
 
   const edit = (topic: Topic) =>
-    setEditing({ ...topic, position: pending.findIndex(({ id }) => id === topic.id) + 1, total: pending.length });
+    setEditing({
+      ...topic,
+      studentId,
+      position: pending.findIndex(({ id }) => id === topic.id) + 1,
+      total: pending.length,
+    });
 
   const editButton = (topic: Topic) => (
     <button
