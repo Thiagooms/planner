@@ -128,6 +128,42 @@ describe("API do módulo profissional", () => {
     expect((await todo.DELETE(request("DELETE"), context({ todoId }))).status).toBe(204);
   });
 
+  it("monta o semestre pela API do Acadêmico", async () => {
+    const [semesters, semester, semesterCourses, course, periods, period, assessments, assessment] = await Promise.all([
+      import("@/app/api/academic/semesters/route"),
+      import("@/app/api/academic/semesters/[semesterId]/route"),
+      import("@/app/api/academic/semesters/[semesterId]/courses/route"),
+      import("@/app/api/academic/courses/[courseId]/route"),
+      import("@/app/api/academic/semesters/[semesterId]/no-class-periods/route"),
+      import("@/app/api/academic/no-class-periods/[periodId]/route"),
+      import("@/app/api/academic/assessments/route"),
+      import("@/app/api/academic/assessments/[assessmentId]/route"),
+    ]);
+    const idOf = async (response: Response) => {
+      expect(response.status).toBe(201);
+      return (await response.json()).data.id as string;
+    };
+    const term = { name: "2026.1", startsOn: "2026-03-02", endsOn: "2026-07-10" };
+    const semesterId = await idOf(await semesters.POST(request("POST", term), context({})));
+    expect((await semesters.POST(request("POST", term), context({}))).status).toBe(409);
+    expect((await semester.PUT(request("PUT", { ...term, name: "2026" }), context({ semesterId }))).status).toBe(200);
+
+    const body = { name: "Didática", code: "DID", hue: "moss" };
+    const courseId = await idOf(await semesterCourses.POST(request("POST", body), context({ semesterId })));
+    expect((await course.PUT(request("PUT", { ...body, code: "" }), context({ courseId }))).status).toBe(422);
+    const recess = { startsOn: "2026-04-03", endsOn: "2026-04-03" };
+    const periodId = await idOf(await periods.POST(request("POST", recess), context({ semesterId })));
+    expect((await period.DELETE(request("DELETE"), context({ periodId }))).status).toBe(204);
+
+    const exam = { courseId, kind: "exam", title: "Prova 1", date: "2026-04-10" };
+    const assessmentId = await idOf(await assessments.POST(request("POST", exam), context({})));
+    const done = assessment.PATCH(request("PATCH", { status: "completed" }), context({ assessmentId }));
+    expect((await done).status).toBe(200);
+    expect((await assessment.DELETE(request("DELETE"), context({ assessmentId }))).status).toBe(204);
+    expect((await course.DELETE(request("DELETE"), context({ courseId }))).status).toBe(204);
+    expect((await semester.DELETE(request("DELETE"), context({ semesterId }))).status).toBe(204);
+  });
+
   it("responde 401 sem sessão", async () => {
     state.user = null;
     const response = await routes[0].GET(request("GET"), context({}));

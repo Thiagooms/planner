@@ -10,7 +10,10 @@ export type DomainErrorCode =
   | "participant_required"
   | "confirmation_required"
   | "plan_full"
-  | "nothing_to_push";
+  | "nothing_to_push"
+  | "semester_overlap"
+  | "outside_semester"
+  | "code_taken";
 
 export class DomainError extends Error {
   constructor(

@@ -29,6 +29,13 @@
       "when": 1798468528918,
       "tag": "0003_plans_and_notebook",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1798469425043,
+      "tag": "0004_academic_agenda",
+      "breakpoints": true
     }
   ]
 }

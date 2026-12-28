@@ -1,0 +1,72 @@
+import { addDays, daysBetween, type IsoDate } from "@/lib/calendar";
+import { formatTime, WEEKDAYS } from "@/lib/date-format";
+import type { Assessment, AssessmentInput } from "./assessments";
+import type { ClassTime, CourseHue } from "./courses";
+import type { Semester } from "./semesters";
+
+export const HUES: Record<CourseHue, string> = {
+  sky: "Azul",
+  moss: "Verde",
+  rose: "Rosa",
+  plum: "Roxo",
+  clay: "Terracota",
+  indigo: "Índigo",
+};
+
+export const ASSESSMENT_KINDS: Record<AssessmentInput["kind"], { label: string; completed: string; overdue: string }> = {
+  exam: { label: "Prova", completed: "Feita", overdue: "Já passou" },
+  assignment: { label: "Trabalho", completed: "Entregue", overdue: "Atrasado" },
+};
+
+export const describeRoom = (room: string) => (/^\d/.test(room) ? `Sala ${room}` : room);
+
+export const statusLabel = ({ kind, status }: Pick<Assessment, "kind" | "status">) =>
+  status === "completed" ? ASSESSMENT_KINDS[kind].completed : "Pendente";
+
+export function pickSemester<Term extends Pick<Semester, "startsOn" | "endsOn">>(semesters: Term[], today: IsoDate) {
+  const byStart = [...semesters].sort((a, b) => a.startsOn.localeCompare(b.startsOn));
+  return byStart.find(({ endsOn }) => today <= endsOn) ?? byStart.at(-1);
+}
+
+export function countdownLabel(date: IsoDate, today: IsoDate) {
+  const days = daysBetween(today, date);
+  if (days === 0) return "Hoje";
+  return days === 1 ? "Amanhã" : `${days} dias`;
+}
+
+const RUNWAY_DAYS = 7;
+
+export function runwayTo(date: IsoDate, today: IsoDate): IsoDate[] {
+  if (daysBetween(today, date) >= RUNWAY_DAYS) return [];
+  return Array.from({ length: RUNWAY_DAYS }, (_, index) => addDays(date, index - RUNWAY_DAYS + 1));
+}
+
+const MINOR_WORDS = new Set(["a", "as", "o", "os", "e", "de", "da", "das", "do", "dos", "em", "para"]);
+
+export function suggestCode(name: string, takenCodes: string[]) {
+  const words = name
+    .normalize("NFD")
+    .replace(/\p{M}/gu, "")
+    .toUpperCase()
+    .split(/[^A-Z0-9]+/)
+    .filter((word) => word && !MINOR_WORDS.has(word.toLowerCase()));
+  const [first = "", ...others] = words;
+  const candidates = [
+    first.slice(0, 3),
+    ...others.map((word) => first.slice(0, 2) + word.slice(0, 1)),
+    ...others.map((word) => first.slice(0, 1) + word.slice(0, 2)),
+    words.join("").slice(0, 3),
+  ].filter((code) => code.length === 3);
+  return candidates.find((code) => !takenCodes.includes(code)) ?? candidates[0] ?? "";
+}
+
+export function suggestHue(takenHues: CourseHue[]) {
+  const hues = Object.keys(HUES) as CourseHue[];
+  const uses = (hue: CourseHue) => takenHues.filter((taken) => taken === hue).length;
+  return hues.reduce((best, hue) => (uses(hue) < uses(best) ? hue : best));
+}
+
+export function describeSchedule({ weekday, startMinute, endMinute }: ClassTime) {
+  const day = WEEKDAYS.find((candidate) => candidate.weekday === weekday)!.label;
+  return `${day}, das ${formatTime(startMinute)} às ${formatTime(endMinute)}`;
+}
