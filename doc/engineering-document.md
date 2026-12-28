@@ -57,7 +57,7 @@ Prioridades:
 | ID | Requisito | Prioridade | Origem |
 | --- | --- | --- | --- |
 | COM-01 | Entrar e sair com login e senha | P1 | Decidido |
-| COM-02 | Não oferecer cadastro público; a conta é criada pelo administrador | P1 | Proposto |
+| COM-02 | Não oferecer cadastro público; a conta é criada pelo administrador, com `npm run user:create` no terminal | P1 | Proposto |
 | COM-03 | Alternar entre os módulos Profissional e Acadêmico, que não misturam dados nas telas | P1 | Decidido |
 | COM-04 | Manter afazeres com texto, prazo e situação, em uma lista por módulo | P2 | Decidido |
 | COM-05 | Manter notas livres com título e texto, separadas por módulo | P2 | Decidido |
