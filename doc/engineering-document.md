@@ -78,7 +78,7 @@ Prioridades:
 | PRO-09 | Exibir Amanhã com os materiais a preparar | P2 | Decidido |
 | PRO-10 | Exibir o Mês com as monitorias e os bloqueios | P4 | Proposto |
 | PRO-11 | Cadastrar aluno com nome completo, nível de inglês e turma de origem opcional | P1 | Nome decidido; demais campos propostos |
-| PRO-12 | Registrar a monitoria: situação (realizada, falta ou cancelada), conteúdo trabalhado e observações | P1 | Decidido; situações propostas |
+| PRO-12 | Registrar a monitoria: situação (realizada, falta ou cancelada), conteúdo trabalhado e observações. Sem registro, ela aparece como prevista | P1 | Decidido; situações propostas |
 | PRO-13 | Registrar atividade avaliativa na monitoria: tipo (prova, reposição, recuperação ou atividade), situação (pendente ou entregue) e pontuação de apoio opcional | P1 | Decidido |
 | PRO-14 | Listar as atividades avaliativas pendentes | P4 | Proposto |
 | PRO-15 | Consultar o histórico do aluno, formado pelos registros das monitorias | P1 | Decidido |
@@ -143,11 +143,21 @@ Prioridades:
 
 **RN-16. Mudança da janela.** Alterar a janela de atendimento não cancela nem esconde monitorias já marcadas fora dela.
 
-**RN-17. Encerrar recorrência.** A partir da data escolhida, as ocorrências deixam de existir. As que já tinham sido editadas aparecem como canceladas, com o conteúdo preservado.
+**RN-17. Encerrar recorrência.** A partir da data escolhida, as ocorrências deixam de existir. As que já tinham sido editadas aparecem como canceladas, com o conteúdo preservado. As já registradas continuam como estão.
 
 **RN-18. Excluir aluno.** Monitorias e recorrências só dele são apagadas. Nas compartilhadas, sai apenas o aluno.
 
-As regras RN-03 a RN-05, RN-08, RN-10, RN-11 e RN-15 a RN-18 são propostas.
+**RN-19. Quando registrar.** Só se registra monitoria de hoje ou do passado, e não cancelada. Sem conteúdo informado, o registro aproveita o conteúdo previsto.
+
+**RN-20. Presença.** Na monitoria compartilhada, cada aluno pode estar presente ou ausente. Falta significa que ninguém compareceu e não tem conteúdo trabalhado.
+
+**RN-21. Monitoria registrada.** Não pode ser remarcada, alterada, cancelada nem bloqueada. Para isso, é preciso remover o registro antes.
+
+**RN-22. Atividade avaliativa.** Pertence a um aluno que participa da monitoria. A monitoria avulsa sem aluno não tem atividade avaliativa.
+
+**RN-23. Histórico do aluno.** Mostra só as monitorias registradas, com a presença e as atividades daquele aluno. As observações da monitoria compartilhada aparecem no histórico de todos os participantes.
+
+As regras RN-03 a RN-05, RN-08, RN-10, RN-11 e RN-15 a RN-23 são propostas.
 
 ## 5. Requisitos não funcionais
 
@@ -245,6 +255,7 @@ erDiagram
     STUDENT ||--o{ SESSION_PARTICIPANT : attends
     TUTORING_SESSION ||--o| SESSION_RECORD : documents
     SESSION_RECORD ||--o{ GRADED_ACTIVITY : contains
+    SESSION_PARTICIPANT ||--o{ GRADED_ACTIVITY : performs
     TUTORING_SESSION ||--o{ SESSION_MATERIAL : needs
     STUDENT ||--o| STUDENT_PLAN : follows
     STUDENT_PLAN ||--o{ PLAN_TOPIC : orders
