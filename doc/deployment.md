@@ -117,7 +117,8 @@ Se uma versão sair com defeito, abra **Deployments** na Vercel, escolha a anter
 | "Esse banco ainda não tem as tabelas do planner" | Falta a etapa 2 |
 | A primeira tela demora depois de um tempo sem uso | O Neon gratuito suspende o banco após cinco minutos parado |
 
-## Se um segredo vazar
+## Se um segredo vazar ou um aparelho for perdido
 
 - **Endereço do banco**: gere outra senha no Neon, atualize `DATABASE_URL` na Vercel e no `.env.neon`, e publique de novo.
+- **Celular ou computador perdido**: o login dura 400 dias e se renova com o uso. Troque o `BETTER_AUTH_SECRET`, como abaixo, para desconectar todos os aparelhos.
 - **`BETTER_AUTH_SECRET`**: gere outro valor, atualize na Vercel e publique de novo. Todos precisarão entrar outra vez.

@@ -4,11 +4,13 @@ import { afterAll, describe, expect, inject, it } from "vitest";
 import { createDatabase } from "@/db/client";
 import { createAuth } from "@/modules/identity/create-auth";
 import { createUser } from "@/modules/identity/create-user";
-import { accounts, users } from "@/modules/identity/schema";
+import { accounts, sessions, users } from "@/modules/identity/schema";
 
 const baseURL = "http://localhost:3000";
 const db = createDatabase(inject("databaseUrl"));
 const auth = createAuth(db, { baseURL, secret: randomBytes(32).toString("hex") });
+
+const DAY = 24 * 60 * 60 * 1000;
 
 let lastAddress = 0;
 const nextAddress = () => `203.0.113.${++lastAddress}`;
@@ -43,6 +45,28 @@ describe("login", () => {
 
     const session = await auth.api.getSession({ headers: new Headers({ cookie: readCookies(response) }) });
     expect(session?.user.id).toBe(id);
+  });
+
+  it("mantém o login por 400 dias e renova o prazo com o uso", async () => {
+    const { id, email, password } = await createTestUser();
+    const signedIn = await post("/sign-in/email", { email, password });
+    const cookie = readCookies(signedIn);
+    const visit = () => auth.handler(new Request(`${baseURL}/api/auth/get-session`, { headers: { cookie } }));
+    const daysLeft = async () => {
+      const [session] = await db.select().from(sessions).where(eq(sessions.userId, id));
+      return Math.round((session.expiresAt.getTime() - Date.now()) / DAY);
+    };
+
+    expect(signedIn.headers.getSetCookie().join()).toContain("Max-Age=34560000");
+    expect(await daysLeft()).toBe(400);
+    expect((await visit()).headers.getSetCookie()).toEqual([]);
+
+    await db.update(sessions).set({ expiresAt: new Date(Date.now() + 5 * DAY) }).where(eq(sessions.userId, id));
+    await auth.api.getSession({ headers: new Headers({ cookie }), query: { disableRefresh: true } });
+    expect(await daysLeft()).toBe(5);
+
+    expect((await visit()).headers.getSetCookie().join()).toContain("Max-Age=34560000");
+    expect(await daysLeft()).toBe(400);
   });
 
   it("encerra a sessão no servidor ao sair", async () => {

@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState, type ReactNode } from "react";
+import { authClient } from "@/modules/identity/auth-client";
 import { Dialog } from "./dialog";
 import { Icon, type IconName } from "./icon";
 import { SignOutButton } from "./sign-out-button";
@@ -23,6 +24,10 @@ const MODULES: Screen[] = [
 ];
 const SCREENS_BEFORE_ACTION = 2;
 
+function renewSession() {
+  void authClient.getSession().catch(() => null);
+}
+
 const isScreenActive = (pathname: string, href: string) =>
   MODULES.some((module) => module.href === href) ? pathname === href : pathname.startsWith(href);
 
@@ -31,6 +36,7 @@ export function AppShell({ userName, screens, settings, primaryAction, children 
   const [isMoreOpen, setIsMoreOpen] = useState(false);
 
   useEffect(markFirstViewShown, []);
+  useEffect(renewSession, []);
 
   const moduleSwitch = (
     <nav className="module-switch" aria-label="Módulo">
