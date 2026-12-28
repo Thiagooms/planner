@@ -52,7 +52,7 @@ afterAll(() => db.$client.end());
 
 describe("código", () => {
   it.each(Object.entries(OTHER_MODULE))("%s não importa %s", (module, other) => {
-    const files = ["modules", "app/(modules)", "app/api"].flatMap((area) => listFiles(path.join(source, area, module)));
+    const files = ["modules", `app/(${module})`, "app/api"].flatMap((area) => listFiles(path.join(source, area, module)));
     expect(files.length).toBeGreaterThan(0);
     expect(files.filter((file) => importsModule(readFileSync(file, "utf8"), other))).toEqual([]);
   });
@@ -64,8 +64,10 @@ describe("código", () => {
   });
 
   it("toda página dos módulos exige usuário", () => {
-    const pages = listFiles(path.join(source, "app/(modules)")).filter((file) => path.basename(file) === "page.tsx");
-    expect(pages.length).toBeGreaterThan(0);
+    const pages = ["professional", "academic"].flatMap((module) =>
+      listFiles(path.join(source, `app/(${module})`)).filter((file) => path.basename(file) === "page.tsx"),
+    );
+    expect(pages.length).toBeGreaterThan(1);
     expect(pages.filter((file) => !readFileSync(file, "utf8").includes("await requireUser()"))).toEqual([]);
   });
 

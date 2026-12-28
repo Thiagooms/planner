@@ -15,7 +15,8 @@ export type BlockInput = {
   confirmedRefs: string[];
 };
 
-export const listBlocks = (db: Queryable, userId: string, from: IsoDate) => loadBlocks(db, userId, from);
+export const listBlocks = (db: Queryable, userId: string, from: IsoDate, to?: IsoDate) =>
+  loadBlocks(db, userId, from, to);
 
 export function createBlock(db: Database, userId: string, input: BlockInput) {
   return changeAgenda(db, userId, async (tx) => {

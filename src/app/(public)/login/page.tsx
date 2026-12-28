@@ -9,9 +9,11 @@ export default async function LoginPage() {
   if (await getCurrentUser()) redirect("/professional");
 
   return (
-    <main className="mx-auto flex min-h-dvh w-full max-w-sm flex-col justify-center gap-6 px-4 py-8">
-      <h1 className="text-2xl font-semibold">Entrar no planner</h1>
-      <LoginForm />
+    <main className="mx-auto grid min-h-dvh w-full max-w-md content-center p-4">
+      <section className="panel grid gap-6">
+        <h1 className="display view-title">Planner</h1>
+        <LoginForm />
+      </section>
     </main>
   );
 }
