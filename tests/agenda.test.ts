@@ -6,7 +6,7 @@ import { getAvailability, replaceAvailability } from "@/modules/professional/ava
 import { createBlock, deleteBlock, listBlocks } from "@/modules/professional/blocks";
 import { sessionParticipants, students, tutoringSeries, tutoringSessions } from "@/modules/professional/schema";
 import { createSeries, endSeries } from "@/modules/professional/series";
-import { cancelSession, createSession, updateSession } from "@/modules/professional/sessions";
+import { cancelSession, createSession, restoreSession, updateSession } from "@/modules/professional/sessions";
 import { deleteStudent, listStudents, updateStudent } from "@/modules/professional/students";
 import { createTeacher, createTestStudent, sessionAt, slotStatus } from "./support/professional";
 
@@ -104,6 +104,18 @@ describe("monitoria", () => {
     expect(day.cancelled.map((session) => session.ref)).toEqual([ref]);
     expect(day.slots[0].status).toBe("free");
     await expect(updateSession(db, userId, ref, { hour: 17 })).rejects.toMatchObject({ code: "session_cancelled" });
+  });
+
+  it("desfaz o cancelamento só se o horário continuar livre", async () => {
+    const { ref } = await createSession(db, userId, { ...single(FIRST), content: "Leitura" });
+    await cancelSession(db, userId, ref);
+    expect(await restoreSession(db, userId, ref)).toMatchObject({ status: "scheduled", content: "Leitura" });
+    await cancelSession(db, userId, ref);
+    await createSession(db, userId, single(FIRST, 16, [bia]));
+    await expect(restoreSession(db, userId, ref)).rejects.toMatchObject({ code: "slot_taken" });
+    const { id } = await createSeries(db, userId, weekly(FIRST, 1, 17));
+    await createBlock(db, userId, { date: SECOND, ...FULL_DAY, confirmedRefs: [`${id}_${SECOND}`] });
+    await expect(restoreSession(db, userId, `${id}_${SECOND}`)).rejects.toMatchObject({ code: "slot_blocked" });
   });
 
   it("aceita só uma de várias gravações simultâneas no mesmo horário", async () => {
@@ -262,6 +274,7 @@ describe("duas contas", () => {
       () => createSeries(db, other, weekly()),
       () => updateSession(db, other, ref, { hour: 18 }),
       () => cancelSession(db, other, `${series.id}_${FIRST}`),
+      () => restoreSession(db, other, ref),
       () => endSeries(db, other, series.id, FIRST),
       () => deleteBlock(db, other, block.id),
       () => updateStudent(db, other, ana, { fullName: "Invasão" }),

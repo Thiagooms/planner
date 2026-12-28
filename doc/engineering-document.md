@@ -157,7 +157,9 @@ Prioridades:
 
 **RN-23. Histórico do aluno.** Mostra só as monitorias registradas, com a presença e as atividades daquele aluno. As observações da monitoria compartilhada aparecem no histórico de todos os participantes.
 
-As regras RN-03 a RN-05, RN-08, RN-10, RN-11 e RN-15 a RN-23 são propostas.
+**RN-24. Desfazer cancelamento.** Uma monitoria cancelada volta a prevista com o mesmo conteúdo, desde que o horário continue livre e sem bloqueio.
+
+As regras RN-03 a RN-05, RN-08, RN-10, RN-11 e RN-15 a RN-24 são propostas.
 
 ## 5. Requisitos não funcionais
 

@@ -62,6 +62,20 @@ export function cancelSession(db: Database, userId: string, ref: string) {
   });
 }
 
+export function restoreSession(db: Database, userId: string, ref: string) {
+  return changeAgenda(db, userId, async (tx) => {
+    const occurrence = await requireOccurrence(tx, userId, ref);
+    if (occurrence.status !== "cancelled" || !occurrence.sessionId) return occurrence;
+    assertIdentified(occurrence.students.map(({ id }) => id), occurrence.description);
+    await assertSlotAvailable(tx, userId, occurrence, ref);
+    await tx
+      .update(tutoringSessions)
+      .set({ status: "scheduled" })
+      .where(ownSession(userId, occurrence.sessionId));
+    return requireOccurrence(tx, userId, ref);
+  });
+}
+
 export async function cancelOccurrence(tx: Queryable, userId: string, occurrence: Occurrence) {
   assertNotRecorded(occurrence);
   const sessionId = await saveOccurrence(tx, userId, occurrence);
