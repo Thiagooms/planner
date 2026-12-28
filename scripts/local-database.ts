@@ -1,5 +1,7 @@
 import { existsSync } from "node:fs";
-import { connect } from "node:net";
+import { mkdtemp, rm } from "node:fs/promises";
+import { connect, createServer } from "node:net";
+import { tmpdir } from "node:os";
 import path from "node:path";
 import EmbeddedPostgres from "embedded-postgres";
 
@@ -52,4 +54,37 @@ export async function startLocalDatabase({ directory, port, persistent }: LocalD
     url: `postgres://${CREDENTIALS.user}:${CREDENTIALS.password}@127.0.0.1:${port}/${DATABASE_NAME}`,
     stop: () => postgres.stop(),
   };
+}
+
+export async function startTemporaryDatabase() {
+  const directory = await mkdtemp(path.join(tmpdir(), "planner-temporary-"));
+  const remove = () => rm(directory, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 });
+  try {
+    const database = await startLocalDatabase({
+      directory: path.join(directory, "postgres"),
+      port: await findFreePort(),
+      persistent: true,
+    });
+    return {
+      url: database.url,
+      async stop() {
+        await database.stop();
+        await remove();
+      },
+    };
+  } catch (error) {
+    await remove();
+    throw error;
+  }
+}
+
+function findFreePort() {
+  return new Promise<number>((resolve, reject) => {
+    const server = createServer();
+    server.once("error", reject);
+    server.listen(0, "127.0.0.1", () => {
+      const address = server.address();
+      server.close(() => (address && typeof address === "object" ? resolve(address.port) : reject()));
+    });
+  });
 }

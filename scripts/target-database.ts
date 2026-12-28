@@ -11,20 +11,30 @@ const CANCELLED = "Cancelado. Nada foi alterado.";
 
 export function readTargetDatabase() {
   const { values } = parseArgs({ options: { env: { type: "string" } } });
-  if (values.env) {
-    if (!existsSync(values.env)) throw new Error(`Arquivo não encontrado: ${values.env}`);
+  return loadTargetDatabase(values.env);
+}
+
+export function loadTargetDatabase(envFile?: string) {
+  if (envFile) {
+    if (!existsSync(envFile)) throw new Error(`Arquivo não encontrado: ${envFile}`);
     delete process.env.DATABASE_URL;
-    process.loadEnvFile(values.env);
+    process.loadEnvFile(envFile);
   } else {
     loadLocalEnv();
   }
   return new URL(readDatabaseUrl());
 }
 
-export async function askInTerminal<Answers>(
-  target: URL,
-  ask: (prompter: ReturnType<typeof createPrompter>) => Promise<Answers>,
-) {
+type Ask<Answers> = (prompter: ReturnType<typeof createPrompter>) => Promise<Answers>;
+
+export function askInTerminal<Answers>(target: URL, ask: Ask<Answers>) {
+  return openTerminal((prompter) => {
+    console.log(`Banco: ${target.hostname}${target.pathname}${isLocalDatabase(target) ? " (local)" : ""}`);
+    return ask(prompter);
+  });
+}
+
+export async function openTerminal<Answers>(ask: Ask<Answers>) {
   if (!process.stdin.isTTY) throw new Error("Rode este comando direto no terminal.");
   const prompter = createPrompter(process.stdin, process.stdout);
   prompter.onCancel(() => {
@@ -33,7 +43,6 @@ export async function askInTerminal<Answers>(
   });
 
   try {
-    console.log(`Banco: ${target.hostname}${target.pathname}${isLocalDatabase(target) ? " (local)" : ""}`);
     return await ask(prompter);
   } finally {
     prompter.close();
