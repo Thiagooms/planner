@@ -70,7 +70,7 @@ function StudentDialog({ student, onClose }: { student?: StudentProfile; onClose
             label="Turma de origem (opcional)"
             name="originClass"
             defaultValue={student?.originClass ?? ""}
-            maxLength={80}
+            maxLength={60}
           />
           {error && <FormError>{error}</FormError>}
           <div className="form-actions">
