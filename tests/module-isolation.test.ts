@@ -1,4 +1,4 @@
-import { readdirSync, readFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { sql } from "drizzle-orm";
 import { afterAll, describe, expect, inject, it } from "vitest";
@@ -11,6 +11,7 @@ const OTHER_MODULE = { professional: "academic", academic: "professional" } as c
 type Queryable = Pick<Database, "execute">;
 
 function listFiles(directory: string) {
+  if (!existsSync(directory)) return [];
   return readdirSync(directory, { recursive: true, encoding: "utf8" })
     .filter((file) => /\.tsx?$/.test(file))
     .map((file) => path.join(directory, file));
@@ -51,7 +52,7 @@ afterAll(() => db.$client.end());
 
 describe("código", () => {
   it.each(Object.entries(OTHER_MODULE))("%s não importa %s", (module, other) => {
-    const files = [...listFiles(path.join(source, "modules", module)), ...listFiles(path.join(source, "app/(modules)", module))];
+    const files = ["modules", "app/(modules)", "app/api"].flatMap((area) => listFiles(path.join(source, area, module)));
     expect(files.length).toBeGreaterThan(0);
     expect(files.filter((file) => importsModule(readFileSync(file, "utf8"), other))).toEqual([]);
   });
@@ -66,6 +67,13 @@ describe("código", () => {
     const pages = listFiles(path.join(source, "app/(modules)")).filter((file) => path.basename(file) === "page.tsx");
     expect(pages.length).toBeGreaterThan(0);
     expect(pages.filter((file) => !readFileSync(file, "utf8").includes("await requireUser()"))).toEqual([]);
+  });
+
+  it("toda rota dos módulos passa pela verificação de sessão", () => {
+    const routes = ["professional", "academic"].flatMap((module) => listFiles(path.join(source, "app/api", module)));
+    expect(routes.length).toBeGreaterThan(0);
+    const exported = routes.flatMap((file) => readFileSync(file, "utf8").match(/^export .*$/gm) ?? []);
+    expect(exported.filter((line) => !/^export const [A-Z]+ = apiRoute[<(]/.test(line))).toEqual([]);
   });
 });
 

@@ -1,0 +1,91 @@
+import { z } from "zod";
+import { isIsoDate } from "@/lib/calendar";
+import { sessionKind } from "./schema";
+
+const isoDate = z
+  .string()
+  .refine((value) => isIsoDate(value) && value >= "2000-01-01" && value <= "2100-12-31", "Data inválida.");
+const hour = z.int().min(0).max(23);
+const endHour = z.int().min(1).max(24);
+const optionalText = (maxLength: number) =>
+  z
+    .string()
+    .trim()
+    .max(maxLength)
+    .transform((value) => value || null)
+    .nullable()
+    .optional();
+const studentIds = z
+  .array(z.uuid())
+  .max(20)
+  .transform((ids) => [...new Set(ids)]);
+
+const hasValidHours = (period: { startHour: number; endHour: number }) => period.startHour < period.endHour;
+const INVALID_HOURS = "O fim precisa ser depois do início.";
+
+export const idInput = z.uuid();
+export const dateInput = isoDate;
+export const sessionRefInput = z.string().refine((value) => {
+  const [id, date, ...rest] = value.split("_");
+  return rest.length === 0 && z.uuid().safeParse(id).success && (date === undefined || isIsoDate(date));
+}, "Monitoria inválida.");
+
+export const studentInput = z.strictObject({
+  fullName: z.string().trim().min(1).max(120),
+  englishLevel: optionalText(40),
+  originClass: optionalText(60),
+});
+
+const hasChanges = (changes: object) => Object.keys(changes).length > 0;
+const NO_CHANGES = "Informe pelo menos uma alteração.";
+
+export const studentChangesInput = studentInput.partial().refine(hasChanges, NO_CHANGES);
+
+export const availabilityInput = z
+  .array(z.strictObject({ weekday: z.int().min(0).max(6), startHour: hour, endHour }).refine(hasValidHours, INVALID_HOURS))
+  .min(1)
+  .refine((windows) => new Set(windows.map(({ weekday }) => weekday)).size === windows.length, "Dia da semana repetido.");
+
+export const blockInput = z
+  .strictObject({
+    date: isoDate,
+    startHour: hour.default(0),
+    endHour: endHour.default(24),
+    reason: optionalText(120),
+    confirmedRefs: z.array(sessionRefInput).max(24).default([]),
+  })
+  .refine(hasValidHours, INVALID_HOURS);
+
+export const sessionInput = z.strictObject({
+  date: isoDate,
+  hour,
+  kind: z.enum(sessionKind.enumValues),
+  studentIds: studentIds.default([]),
+  content: optionalText(500),
+  description: optionalText(120),
+});
+
+export const sessionChangesInput = z
+  .strictObject({
+    date: isoDate,
+    hour,
+    kind: z.enum(sessionKind.enumValues),
+    studentIds,
+    content: optionalText(500),
+    description: optionalText(120),
+  })
+  .partial()
+  .refine(hasChanges, NO_CHANGES);
+
+export const seriesInput = z
+  .strictObject({
+    kind: z.enum(["fixed_support", "continuous_review"]),
+    startDate: isoDate,
+    endDate: isoDate.nullable().default(null),
+    hour,
+    intervalWeeks: z.union([z.literal(1), z.literal(2)]).default(1),
+    studentIds: studentIds.refine((ids) => ids.length > 0, "Escolha pelo menos um aluno."),
+  })
+  .refine(({ startDate, endDate }) => endDate === null || startDate <= endDate, "O fim precisa ser depois do início.");
+
+export const seriesEndInput = z.strictObject({ fromDate: isoDate });
