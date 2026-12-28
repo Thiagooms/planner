@@ -94,7 +94,7 @@ Prioridades:
 | --- | --- | --- | --- |
 | ACA-01 | Cadastrar semestre com início, fim e dias sem aula | P3 | Decidido |
 | ACA-02 | Cadastrar disciplina com professor, sala, cor e horários semanais | P3 | Decidido; cor proposta |
-| ACA-03 | Exibir Hoje e Semana com aulas, avaliações e blocos de estudo | P3 | Decidido |
+| ACA-03 | Exibir Hoje e Semana com aulas e avaliações. Os blocos de estudo entram com ACA-09 | P3 | Decidido |
 | ACA-04 | Exibir o Mês com as avaliações | P4 | Proposto |
 | ACA-05 | Cadastrar avaliação (prova ou trabalho) com disciplina, data, peso e situação | P3 | Decidido; peso proposto |
 | ACA-06 | Listar as próximas avaliações com contagem regressiva | P3 | Decidido |
@@ -169,7 +169,21 @@ Prioridades:
 
 **RN-29. Texto livre no Profissional.** Afazeres e notas livres não têm ligação com aluno. A tela orienta a não escrever nomes ali, pelo mesmo motivo da RN-15.
 
-As regras RN-03 a RN-05, RN-08, RN-10, RN-11 e RN-15 a RN-29 são propostas.
+**RN-30. Semestres.** Dois semestres não se cruzam. A tela abre no semestre de hoje; entre semestres, no próximo; sem próximo, no último.
+
+**RN-31. Aulas.** Repetem toda semana nos horários da disciplina, do primeiro ao último dia do semestre. Dias sem aula escondem as aulas e mantêm as avaliações.
+
+**RN-32. Sigla.** Tem três letras ou números e não se repete no mesmo semestre. O sistema sugere sigla e cor, e o usuário pode trocar.
+
+**RN-33. Choque de horário na graduação.** Dois horários da mesma disciplina não se cruzam. Disciplinas diferentes podem se cruzar, porque a grade é da faculdade.
+
+**RN-34. Situação da avaliação.** É pendente ou concluída, e só o usuário muda. A pendente com data passada continua na lista, em "Falta dar baixa". A contagem regressiva considera só as pendentes de hoje em diante.
+
+**RN-35. Peso.** É opcional e vai de 1% a 100%. O sistema não exige que os pesos da disciplina somem 100%.
+
+**RN-36. Excluir na graduação.** Excluir a disciplina apaga horários e avaliações. Excluir o semestre apaga também as disciplinas e os dias sem aula. As duas exclusões pedem confirmação.
+
+As regras RN-03 a RN-05, RN-08, RN-10, RN-11 e RN-15 a RN-36 são propostas.
 
 ## 5. Requisitos não funcionais
 
@@ -273,7 +287,7 @@ erDiagram
     STUDENT ||--o| STUDENT_PLAN : follows
     STUDENT_PLAN ||--o{ PLAN_TOPIC : orders
     USER ||--o{ SEMESTER : attends
-    SEMESTER ||--o{ NO_CLASS_DAY : excludes
+    SEMESTER ||--o{ NO_CLASS_PERIOD : excludes
     SEMESTER ||--o{ COURSE : contains
     COURSE ||--o{ CLASS_SCHEDULE : repeats
     COURSE ||--o{ ASSESSMENT : grades
@@ -296,7 +310,10 @@ erDiagram
 | Plano do Aluno | `StudentPlan` | `professional` |
 | Registro da Monitoria | `SessionRecord` | `professional` |
 | Atividade Avaliativa | `GradedActivity` | `professional` |
+| Semestre | `Semester` | `academic` |
+| Dias sem Aula | `NoClassPeriod` | `academic` |
 | Disciplina | `Course` | `academic` |
+| Aula | `ClassMeeting` | `academic` |
 | Avaliação | `Assessment` | `academic` |
 | Bloco de Estudo | `StudyBlock` | `academic` |
 
@@ -307,6 +324,8 @@ erDiagram
 - O espaço livre da RN-28 fica em `SessionParticipant`, porque vale para um aluno em uma monitoria.
 - Um conteúdo concluído aponta para o `SessionRecord` que deu a baixa (RN-25).
 - `SessionMaterial` pertence à monitoria. Anotar material em uma ocorrência da recorrência grava essa ocorrência.
+- `ClassMeeting` não é tabela: as aulas são calculadas na leitura, a partir de `ClassSchedule`, do semestre e dos dias sem aula (RN-31).
+- Os horários da graduação são guardados em minutos do dia, porque as aulas podem não começar em hora cheia.
 - Afazeres e notas livres são as tabelas `todos` e `notes` de cada schema. O código é um só, em `src/modules/notebook`, e recebe a tabela do módulo.
 
 ## 8. Pendências

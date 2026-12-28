@@ -447,8 +447,9 @@ A fila tem duas colunas para mostrar a regra mais difícil do produto: as datas 
 
 ### Cartão de disciplina
 
-Lombada com a sigla, nome, professor, sala, média e faltas.
+Lombada com a sigla, nome, professor, sala, horários, próxima avaliação, média e faltas.
 
+- Média e faltas só aparecem quando existir o registro delas. Até lá, o cartão não reserva espaço nem mostra valor vazio.
 - A média aparece em número, com vírgula, dentro de um anel de zero a dez. Ao lado, quantas avaliações já têm nota.
 - Sem notas, o anel fica vazio e o texto diz "Sem média ainda". Nunca mostra zero.
 - Cada falta permitida é um quadrado: cortado quando usado, aberto quando resta. O número está escrito acima.
@@ -461,6 +462,14 @@ O painel usa o `fill` da disciplina e é o único preenchido da tela. Traz o nú
 - A régua mostra os últimos sete dias até a data, com os blocos de estudo reservados. Só aparece quando faltam seis dias ou menos.
 - Na véspera, o texto é "Amanhã". No dia, "Hoje". O número some nos dois casos.
 - As avaliações seguintes ficam em lista, com sigla, data e dias restantes.
+- Sem blocos de estudo cadastrados, a régua mostra só os dias e a avaliação.
+
+### Lista de avaliações
+
+Agrupada em "Falta dar baixa", "Próximas" e "Concluídas". Cada item tem sigla, caixa de marcar, nome, disciplina, data, hora e peso.
+
+- A etiqueta mostra os dias restantes. Trabalho vencido diz "Atrasado", e prova vencida diz "Já passou", porque prova não se entrega depois.
+- Ao marcar, o item muda de grupo e o foco vai com ele.
 
 ### Afazeres
 

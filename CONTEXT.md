@@ -42,6 +42,12 @@ _Avoid_: "aula" e "sessão". O primeiro é da faculdade, e o segundo lembra moni
 
 _Avoid_: "dia sem aula", ambíguo entre os dois módulos.
 
+### Dias sem Aula
+
+**Definition:** Período do semestre em que a faculdade não tem aula, por feriado ou recesso.
+
+_Avoid_: "bloqueio", que pertence ao Módulo Profissional.
+
 ### Disciplina
 
 **Definition:** Componente da graduação que o usuário cursa em um semestre, com horários, avaliações, notas e faltas.
@@ -84,6 +90,12 @@ _Avoid_: "plano de aula", que sugere um plano por sessão ou por turma.
 
 _Avoid_: "diário de notas", "lançamento". A nota oficial é responsabilidade da escola e fica fora do planner.
 
+### Semestre
+
+**Definition:** Período letivo da graduação, com primeiro e último dia, ao qual as disciplinas pertencem.
+
+_Avoid_: "período", ambíguo com um bloqueio ou com dias sem aula.
+
 ## Relationships
 
 - O mesmo usuário usa o **Módulo Profissional** e o **Módulo Acadêmico**, que não compartilham telas, afazeres nem notas livres.
@@ -94,6 +106,7 @@ _Avoid_: "diário de notas", "lançamento". A nota oficial é responsabilidade d
 - Uma **Monitoria** tem no máximo um **Registro da Monitoria**.
 - Uma **Monitoria** avulsa pode existir sem vínculo com o histórico de um **Aluno**.
 - Um **Plano do Aluno** pertence a um único **Aluno**; empurrar seus conteúdos não altera a agenda nem o plano de outros.
+- Um **Semestre** tem várias **Disciplinas** e vários períodos de **Dias sem Aula**, e não se cruza com outro.
 - Uma **Disciplina** tem várias **Aulas** e **Avaliações**.
 - Um **Bloco de Estudo** pertence a uma **Disciplina** e pode apontar para uma **Avaliação**.
 
