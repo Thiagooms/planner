@@ -86,6 +86,13 @@ function readSchedules(drafts: ScheduleDraft[]): { schedules: ClassTime[]; probl
   return { schedules };
 }
 
+type CourseErrors = {
+  name?: string;
+  code?: string;
+  absenceLimit?: string;
+  schedule?: { key?: number; message: string };
+};
+
 type CourseFormProps = {
   semesterId: string;
   others: Course[];
@@ -100,7 +107,7 @@ function CourseForm({ semesterId, others, course, close, onDelete }: CourseFormP
   const [typedCode, setTypedCode] = useState(course?.code ?? null);
   const [hue, setHue] = useState<CourseHue>(() => course?.hue ?? suggestHue(others.map((other) => other.hue)));
   const [drafts, setDrafts] = useState<ScheduleDraft[]>(() => course?.schedules.map(toScheduleDraft) ?? []);
-  const [errors, setErrors] = useState<{ name?: string; code?: string; schedule?: { key?: number; message: string } }>({});
+  const [errors, setErrors] = useState<CourseErrors>({});
   const form = useRef<HTMLFormElement>(null);
   const code = typedCode ?? suggestCode(name, others.map((other) => other.code));
 
@@ -112,20 +119,27 @@ function CourseForm({ semesterId, others, course, close, onDelete }: CourseFormP
 
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    const data = new FormData(event.currentTarget);
+    const typedLimit = String(data.get("absenceLimit")).trim();
+    const absenceLimit = typedLimit ? Number(typedLimit) : null;
+    const isLimitValid =
+      absenceLimit === null || (Number.isInteger(absenceLimit) && absenceLimit >= 1 && absenceLimit <= 200);
     const { schedules, problem } = readSchedules(drafts);
     const found = {
       name: name.trim() ? undefined : "Escreva o nome da disciplina.",
       code: findCodeProblem(),
+      absenceLimit: isLimitValid ? undefined : "Use um número inteiro de 1 a 200.",
       schedule: problem,
     };
     setErrors(found);
-    const invalid = found.name ? "name" : found.code ? "code" : problem ? `start-${problem.key}` : null;
+    const invalid =
+      (["name", "code", "absenceLimit"] as const).find((field) => found[field]) ??
+      (problem ? `start-${problem.key}` : null);
     if (invalid) {
       form.current?.querySelector<HTMLInputElement>(`[name="${invalid}"]`)?.focus();
       return;
     }
-    const data = new FormData(event.currentTarget);
-    const input = { name, code, hue, schedules, professor: data.get("professor"), room: data.get("room") };
+    const input = { name, code, hue, absenceLimit, schedules, professor: data.get("professor"), room: data.get("room") };
     void save(
       () =>
         course
@@ -172,6 +186,15 @@ function CourseForm({ semesterId, others, course, close, onDelete }: CourseFormP
         />
         <TextField label="Sala (opcional)" name="room" defaultValue={course?.room ?? ""} maxLength={60} />
       </div>
+      <TextField
+        label="Limite de faltas (opcional)"
+        hint="Quantas aulas dá para faltar no semestre."
+        name="absenceLimit"
+        inputMode="numeric"
+        maxLength={3}
+        defaultValue={course?.absenceLimit ?? ""}
+        error={errors.absenceLimit}
+      />
       <ScheduleFields drafts={drafts} onChange={setDrafts} problem={errors.schedule} />
       {error && <FormError>{error}</FormError>}
       <div className="form-actions">

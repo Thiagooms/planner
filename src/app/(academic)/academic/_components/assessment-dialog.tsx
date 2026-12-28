@@ -10,7 +10,7 @@ import { focusViewTitle } from "@/components/view-title";
 import { callApi, errorMessage } from "@/lib/api-client";
 import { parseTimeValue, toTimeValue } from "@/lib/date-format";
 import type { Assessment, AssessmentInput } from "@/modules/academic/assessments";
-import { ASSESSMENT_KINDS } from "@/modules/academic/presentation";
+import { ASSESSMENT_KINDS, formatGrade, parseGrade } from "@/modules/academic/presentation";
 
 export type CourseOption = { id: string; name: string };
 type AssessmentDialogProps = { courses: CourseOption[]; assessment?: Assessment; onClose: () => void };
@@ -38,7 +38,7 @@ export function AssessmentDialog({ courses, assessment, onClose }: AssessmentDia
   const { save, isPending, error } = useSave();
   const [kind, setKind] = useState<AssessmentInput["kind"]>(assessment?.kind ?? "exam");
   const [courseId, setCourseId] = useState(assessment?.courseId ?? courses[0].id);
-  const [errors, setErrors] = useState<{ title?: string; date?: string; weight?: string }>({});
+  const [errors, setErrors] = useState<{ title?: string; date?: string; weight?: string; grade?: string }>({});
 
   function handleSubmit(event: FormEvent<HTMLFormElement>, close: () => void) {
     event.preventDefault();
@@ -47,13 +47,15 @@ export function AssessmentDialog({ courses, assessment, onClose }: AssessmentDia
     const read = (name: string) => String(data.get(name)).trim();
     const weight = read("weight") ? Number(read("weight")) : null;
     const isWeightValid = weight === null || (Number.isInteger(weight) && weight >= 1 && weight <= 100);
+    const grade = read("grade") ? parseGrade(read("grade")) : null;
     const found = {
       title: read("title") ? undefined : "Escreva o nome da avaliação.",
       date: read("date") ? undefined : "Escolha a data.",
       weight: isWeightValid ? undefined : "Use um número inteiro de 1 a 100.",
+      grade: read("grade") && grade === null ? "Use uma nota de 0 a 10, com até duas casas." : undefined,
     };
     setErrors(found);
-    const invalid = (["title", "date", "weight"] as const).find((name) => found[name]);
+    const invalid = (["title", "date", "weight", "grade"] as const).find((name) => found[name]);
     if (invalid) {
       form.querySelector<HTMLInputElement>(`[name="${invalid}"]`)?.focus();
       return;
@@ -62,6 +64,7 @@ export function AssessmentDialog({ courses, assessment, onClose }: AssessmentDia
       kind,
       courseId,
       weight,
+      grade,
       title: read("title"),
       date: read("date"),
       startMinute: parseTimeValue(read("time")),
@@ -76,8 +79,8 @@ export function AssessmentDialog({ courses, assessment, onClose }: AssessmentDia
     );
   }
 
-  function remove({ id, title, date, startMinute, weight, status, ...rest }: Assessment, close: () => void) {
-    const copy = { title, date, startMinute, weight, status, kind: rest.kind, courseId: rest.courseId };
+  function remove({ id, title, date, startMinute, weight, status, grade, ...rest }: Assessment, close: () => void) {
+    const copy = { title, date, startMinute, weight, status, grade, kind: rest.kind, courseId: rest.courseId };
     void save(
       () => callApi("DELETE", `academic/assessments/${id}`),
       "Avaliação excluída.",
@@ -132,14 +135,25 @@ export function AssessmentDialog({ courses, assessment, onClose }: AssessmentDia
               }
             />
           </div>
-          <TextField
-            label="Peso em % (opcional)"
-            name="weight"
-            inputMode="numeric"
-            maxLength={3}
-            defaultValue={assessment?.weight ?? undefined}
-            error={errors.weight}
-          />
+          <div className="grid gap-4 sm:grid-cols-2">
+            <TextField
+              label="Peso em % (opcional)"
+              name="weight"
+              inputMode="numeric"
+              maxLength={3}
+              defaultValue={assessment?.weight ?? undefined}
+              error={errors.weight}
+            />
+            <TextField
+              label="Nota (opcional)"
+              hint="De 0 a 10. Com nota, a avaliação fica concluída."
+              name="grade"
+              inputMode="decimal"
+              maxLength={5}
+              defaultValue={assessment && assessment.grade !== null ? formatGrade(assessment.grade) : undefined}
+              error={errors.grade}
+            />
+          </div>
           {error && <FormError>{error}</FormError>}
           <div className="form-actions">
             <SubmitButton isPending={isPending}>Salvar avaliação</SubmitButton>

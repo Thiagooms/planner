@@ -7,7 +7,7 @@ import { ToggleItem } from "@/components/toggle-item";
 import { callApi } from "@/lib/api-client";
 import { formatFullDate, formatTime } from "@/lib/date-format";
 import type { Assessment } from "@/modules/academic/assessments";
-import { ASSESSMENT_KINDS, countdownLabel, statusLabel } from "@/modules/academic/presentation";
+import { ASSESSMENT_KINDS, countdownLabel, formatGrade, statusLabel } from "@/modules/academic/presentation";
 import { AssessmentDialog, type CourseOption } from "./assessment-dialog";
 import { CourseCode } from "./course-code";
 
@@ -87,8 +87,9 @@ export function AssessmentList({ assessments, courses, today }: AssessmentListPr
 }
 
 function SituationTag({ assessment, today }: { assessment: Assessment; today: string }) {
-  const { status, date, kind } = assessment;
-  if (status === "completed") return <span className="tag tag-success">{statusLabel(assessment)}</span>;
+  const { status, date, kind, grade } = assessment;
+  if (grade !== null) return <span className="tag tag-success">Nota {formatGrade(grade)}</span>;
+  if (status === "completed") return <span className="tag tag-success">{statusLabel(assessment)}, sem nota</span>;
   if (date < today) return <span className="tag tag-danger">{ASSESSMENT_KINDS[kind].overdue}</span>;
   if (date === today) {
     return (

@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { ViewTitle } from "@/components/view-title";
 import { db } from "@/db";
 import { formatFullDate } from "@/lib/date-format";
+import { listAbsences } from "@/modules/academic/absences";
 import { listAssessments } from "@/modules/academic/assessments";
 import { listCourses } from "@/modules/academic/courses";
 import { listNoClassPeriods } from "@/modules/academic/semesters";
@@ -32,10 +33,11 @@ export default async function CoursesPage({ searchParams }: PageProps<"/academic
     );
   }
 
-  const [courses, periods, upcoming] = await Promise.all([
+  const [courses, periods, assessments, absences] = await Promise.all([
     listCourses(db, user.id, [semester.id]),
     listNoClassPeriods(db, user.id, semester.id),
-    listAssessments(db, user.id, { semesterId: semester.id, from: today, status: "pending" }),
+    listAssessments(db, user.id, { semesterId: semester.id }),
+    listAbsences(db, user.id, semester.id),
   ]);
 
   return (
@@ -61,7 +63,10 @@ export default async function CoursesPage({ searchParams }: PageProps<"/academic
               key={course.id}
               course={course}
               courses={courses}
-              next={upcoming.find(({ courseId }) => courseId === course.id)}
+              assessments={assessments.filter(({ courseId }) => courseId === course.id)}
+              absences={absences.filter(({ courseId }) => courseId === course.id)}
+              semester={semester}
+              today={today}
             />
           ))}
         </div>
