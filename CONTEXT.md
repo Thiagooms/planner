@@ -84,6 +84,12 @@ _Avoid_: "módulo de trabalho". Confunde-se com trabalho acadêmico, que pertenc
 
 _Avoid_: "aula", que nomeia o que o usuário assiste na graduação; "turma", porque não há grupo fixo.
 
+### Pendência
+
+**Definition:** Tarefa livre do usuário na graduação, com disciplina, dia, horário e observações opcionais, que fica aberta até ser concluída.
+
+_Avoid_: "afazer", que é a tarefa do Módulo Profissional; "atividade pendente", que é de um aluno.
+
 ### Plano do Aluno
 
 **Definition:** Sequência de conteúdos planejada para um único aluno acompanhado de forma recorrente.
@@ -104,7 +110,7 @@ _Avoid_: "período", ambíguo com um bloqueio ou com dias sem aula.
 
 ## Relationships
 
-- O mesmo usuário usa o **Módulo Profissional** e o **Módulo Acadêmico**, que não compartilham telas, afazeres nem notas livres.
+- O mesmo usuário usa o **Módulo Profissional** e o **Módulo Acadêmico**, que não compartilham telas, tarefas nem notas livres.
 - A secretária da escola marca, remarca e cancela cada **Monitoria**; o usuário reproduz isso no planner.
 - Uma **Monitoria** ocupa um horário da **Janela de Atendimento**.
 - Um **Bloqueio** impede monitorias em parte da **Janela de Atendimento**.
@@ -115,6 +121,7 @@ _Avoid_: "período", ambíguo com um bloqueio ou com dias sem aula.
 - Um **Semestre** tem várias **Disciplinas** e vários períodos de **Dias sem Aula**, e não se cruza com outro.
 - Uma **Disciplina** tem várias **Aulas**, **Avaliações** e **Faltas**.
 - Um **Bloco de Estudo** pertence a uma **Disciplina** e pode apontar para uma **Avaliação**.
+- Uma **Pendência** pode pertencer a uma **Disciplina** ou ser geral.
 
 ## Flagged ambiguities
 

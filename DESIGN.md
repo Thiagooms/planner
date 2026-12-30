@@ -330,7 +330,7 @@ A mesma tela precisa servir ao registro rápido no celular e ao planejamento no 
 
 **Barra inferior.** Hoje, Semana, ação principal no centro, Alunos ou Disciplinas, Mais. As demais telas abrem em "Mais".
 
-**Ação principal.** Nova monitoria no Profissional, novo afazer no Acadêmico.
+**Ação principal.** Nova monitoria no Profissional, nova pendência no Acadêmico.
 
 **Troca de módulo.** Um toque, sem confirmação, sempre no Hoje do outro módulo. O item ativo tem fundo, borda e `aria-current`. Trocar substitui o menu inteiro, e nenhum item leva de um módulo ao outro. Ajustes é a única tela comum.
 
@@ -425,11 +425,12 @@ Cada dia é uma linha e cada horário é uma coluna, porque a janela tem poucas 
 
 ### Mês
 
-Uma grade só para os dois módulos. O dia inteiro é um link para a semana dele, e nada se edita no mês.
+Uma grade só para os dois módulos. O dia é um link para a semana dele. No Acadêmico, o "+" no canto do dia abre "Nova pendência" com a data preenchida; nada mais se edita no mês.
 
 - Em contêiner largo, o dia lista até quatro itens e resume o resto em "Mais 2". Em contêiner estreito, mostra a quantidade.
 - No Profissional, o item traz ícone do tipo, hora, primeiro nome e ícone da situação. O bloqueio usa cadeado e texto.
-- No Acadêmico, o item traz sigla, cor da disciplina e nome da avaliação. Dias sem aula usam ícone e texto.
+- No Acadêmico, o item traz sigla, cor da disciplina e nome da avaliação. A pendência em aberto acrescenta o ícone de lista, e a geral não tem sigla nem cor. Dias sem aula usam ícone e texto.
+- Em contêiner estreito, avaliações e pendências têm contagens separadas, e o "+" fica na base do dia.
 - O dia atual tem borda e número preenchido. Dias de outro mês ficam sem borda e em `color.text-soft`.
 - O nome acessível do dia traz a data por extenso e os itens completos.
 - Com o texto muito ampliado no celular, a grade vira uma lista de dias com a data escrita.
@@ -490,7 +491,15 @@ O painel usa o `fill` da disciplina e é o único preenchido da tela. Traz o nú
 
 - Aparece em Hoje e Semana na ordem do horário, como "Estudar" e a disciplina, com o fim e a avaliação embaixo.
 - "Reservar estudo" abre com a próxima avaliação escolhida. Aberto pela Semana, usa o dia atual ou a segunda-feira da semana exibida.
-- Só o bloco de estudo tem "Editar" na agenda, porque aulas e avaliações se editam nas próprias telas.
+- Na agenda, só o bloco de estudo e a pendência têm "Editar", porque aulas e avaliações se editam nas próprias telas.
+
+### Pendência
+
+- Aparece em Hoje e Semana na ordem do horário, com caixa de marcar, fim, disciplina e observações. A caixa a distingue do bloco de estudo.
+- "Editar" e "Excluir" ficam na própria linha. Excluir oferece "Desfazer".
+- Concluída fica riscada e no lugar. No Mês, só aparece a que está em aberto.
+- O formulário começa em "O que fazer", com "Geral / Sem disciplina" escolhida. Aberto pela Semana ou pelo Mês, usa o dia atual ou o primeiro dia do período exibido.
+- Na tela Pendências, seguem as regras de Afazeres, com a hora e a disciplina embaixo do texto.
 
 ### Lista de avaliações
 
@@ -502,7 +511,7 @@ Agrupada em "Falta dar baixa", "Próximas" e "Concluídas". Cada item tem sigla,
 
 ### Afazeres
 
-- Lista única por módulo, com campo de criação sempre visível no topo.
+- Lista única por módulo, chamada Pendências no Acadêmico, com campo de criação sempre visível no topo.
 - A linha inteira marca o afazer. Concluído fica riscado e em `color.text-soft`, e o prazo vencido perde o tom de perigo.
 - O cabeçalho da tela diz a qual módulo a lista pertence.
 - Prazo vencido usa tom de perigo e a palavra "Atrasado". O prazo de hoje usa tom de aviso.

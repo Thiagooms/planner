@@ -59,7 +59,7 @@ Prioridades:
 | COM-01 | Entrar e sair com login e senha, permanecendo conectado até sair: o login dura 400 dias, o máximo aceito pelos navegadores, e o prazo recomeça com o uso | P1 | Decidido |
 | COM-02 | Não oferecer cadastro público; a conta é criada pelo administrador, com `npm run user:create` no terminal | P1 | Proposto |
 | COM-03 | Alternar entre os módulos Profissional e Acadêmico, que não misturam dados nas telas | P1 | Decidido |
-| COM-04 | Manter afazeres com texto, prazo e situação, em uma lista por módulo | P2 | Decidido |
+| COM-04 | Manter afazeres com texto, prazo e situação, em uma lista por módulo; no Acadêmico, a lista se chama Pendências (ACA-10) | P2 | Decidido |
 | COM-05 | Manter notas livres com título e texto, separadas por módulo | P2 | Decidido |
 | COM-06 | Desfazer a exclusão logo após excluir | P4 | Proposto |
 
@@ -94,13 +94,14 @@ Prioridades:
 | --- | --- | --- | --- |
 | ACA-01 | Cadastrar semestre com início, fim e dias sem aula | P3 | Decidido |
 | ACA-02 | Cadastrar disciplina com professor, sala, cor e horários semanais | P3 | Decidido; cor proposta |
-| ACA-03 | Exibir Hoje e Semana com aulas, avaliações e blocos de estudo | P3 | Decidido |
-| ACA-04 | Exibir o Mês com as avaliações | P4 | Proposto |
+| ACA-03 | Exibir Hoje e Semana com aulas, avaliações, blocos de estudo e pendências | P3 | Decidido |
+| ACA-04 | Exibir o Mês com as avaliações e as pendências em aberto | P4 | Proposto |
 | ACA-05 | Cadastrar avaliação (prova ou trabalho) com disciplina, data, peso e situação | P3 | Decidido; peso proposto |
 | ACA-06 | Listar as próximas avaliações com contagem regressiva | P3 | Decidido |
 | ACA-07 | Registrar a nota de cada avaliação e calcular a média da disciplina | P3 | Decidido |
 | ACA-08 | Registrar faltas e mostrar quantas ainda são permitidas | P3 | Decidido |
 | ACA-09 | Reservar blocos de estudo na semana, ligados a uma disciplina e, se houver, a uma avaliação | P4 | Decidido; prioridade proposta |
+| ACA-10 | Manter pendências com texto, disciplina, dia, horário e observações, criadas pela Semana, pelo Mês, por um dia do mês ou pela própria lista | P4 | Decidido |
 
 ## 4. Regras de negócio
 
@@ -181,7 +182,7 @@ Prioridades:
 
 **RN-35. Peso.** É opcional e vai de 1% a 100%. O sistema não exige que os pesos da disciplina somem 100%.
 
-**RN-36. Excluir na graduação.** Excluir a disciplina apaga horários, avaliações, notas, faltas e blocos de estudo. Excluir o semestre apaga também as disciplinas e os dias sem aula. As duas exclusões pedem confirmação.
+**RN-36. Excluir na graduação.** Excluir a disciplina apaga horários, avaliações, notas, faltas, blocos de estudo e as pendências ligadas a ela. Excluir o semestre apaga também as disciplinas e os dias sem aula. As duas exclusões pedem confirmação.
 
 **RN-37. Nota.** Vai de 0 a 10, com até duas casas decimais. Dar nota conclui a avaliação. Para reabrir uma avaliação com nota, é preciso apagar a nota antes.
 
@@ -195,11 +196,17 @@ Prioridades:
 
 **RN-42. Atividades pendentes.** A lista reúne todos os alunos, da atividade mais antiga para a mais nova. Marcar como entregue tira a atividade da lista e a mantém no histórico.
 
-**RN-43. Desfazer exclusão.** Vale para itens isolados: bloqueio, conteúdo do plano, material, avaliação, falta, dias sem aula, bloco de estudo, afazer e nota livre. Aluno, disciplina e semestre pedem confirmação antes e não podem ser desfeitos, porque apagam outros dados junto. Um bloqueio só volta se nenhuma monitoria tiver sido marcada no período.
+**RN-43. Desfazer exclusão.** Vale para itens isolados: bloqueio, conteúdo do plano, material, avaliação, falta, dias sem aula, bloco de estudo, afazer, pendência e nota livre. Aluno, disciplina e semestre pedem confirmação antes e não podem ser desfeitos, porque apagam outros dados junto. Um bloqueio só volta se nenhuma monitoria tiver sido marcada no período.
 
 **RN-44. Pedido para IA.** O texto é montado no navegador e copiado pelo usuário; o sistema não o guarda nem o envia. O nome e os sobrenomes do aluno são trocados por "o aluno", com ou sem acento. Nomes de outras pessoas não são reconhecidos, e a tela orienta a não escrevê-los.
 
-As regras RN-03 a RN-05, RN-08, RN-10, RN-11 e RN-15 a RN-44 são propostas.
+**RN-45. Pendência.** Só o texto é obrigatório. A disciplina é opcional, e sem ela a pendência é geral. O horário exige o dia, e o fim exige o início. Várias pendências podem ficar no mesmo dia e no mesmo horário, e nenhuma bloqueia aula, avaliação ou bloco de estudo.
+
+**RN-46. Pendência sem dia.** Fica só na tela Pendências. O formulário aberto pela agenda ou pela ação principal pede o dia; a tela Pendências, não.
+
+**RN-47. Pendência concluída.** Continua riscada em Hoje, na Semana e na lista, e sai do Mês. As contagens da Semana e do Mês consideram só as pendências em aberto.
+
+As regras RN-03 a RN-05, RN-08, RN-10, RN-11, RN-15 a RN-44, RN-46 e RN-47 são propostas.
 
 ## 5. Requisitos não funcionais
 
@@ -267,7 +274,7 @@ Um único banco Postgres, dividido em três schemas:
 | --- | --- |
 | `identity` | Usuário, credenciais e sessões de login |
 | `professional` | Janela de atendimento, bloqueios, monitorias, alunos, planos, registros, materiais, afazeres e notas livres |
-| `academic` | Semestres, disciplinas, aulas, avaliações, faltas, blocos de estudo, afazeres e notas livres |
+| `academic` | Semestres, disciplinas, aulas, avaliações, faltas, blocos de estudo, pendências e notas livres |
 
 - Chaves estrangeiras são permitidas dentro do mesmo schema e para `identity`. Entre `professional` e `academic`, são proibidas (RN-14).
 - O schema organiza e impede a mistura de assuntos. Quem protege os dados de outra conta é o `user_id` (RNF-02).
@@ -313,6 +320,7 @@ erDiagram
     USER ||--o{ PROFESSIONAL_TODO : tracks
     USER ||--o{ PROFESSIONAL_NOTE : writes
     USER ||--o{ ACADEMIC_TODO : tracks
+    COURSE |o--o{ ACADEMIC_TODO : groups
     USER ||--o{ ACADEMIC_NOTE : writes
 ```
 
@@ -333,6 +341,7 @@ erDiagram
 | Falta | `Absence` | `academic` |
 | Avaliação | `Assessment` | `academic` |
 | Bloco de Estudo | `StudyBlock` | `academic` |
+| Pendência | `AcademicTodo` | `academic` |
 
 - A monitoria avulsa sem histórico não tem `SessionParticipant`; ela usa a descrição (RN-15).
 - As ocorrências de uma `TutoringSeries` são calculadas na leitura. Só vira linha em `TutoringSession` a ocorrência alterada ou cancelada, com a data original guardada para não se repetir.
@@ -345,7 +354,8 @@ erDiagram
 - A média e as faltas restantes não são guardadas. São calculadas na leitura, em `src/modules/academic/grades.ts` e `presentation.ts`.
 - `StudyBlock` guarda a disciplina e a avaliação. O banco garante que a avaliação é da mesma disciplina e do mesmo usuário.
 - Os horários da graduação são guardados em minutos do dia, porque as aulas podem não começar em hora cheia.
-- Afazeres e notas livres são as tabelas `todos` e `notes` de cada schema. O código é um só, em `src/modules/notebook`, e recebe a tabela do módulo.
+- Notas livres são a tabela `notes` de cada schema. O código é um só, em `src/modules/notebook`, e recebe a tabela do módulo.
+- Afazeres e pendências são a tabela `todos` de cada schema. Só a do Acadêmico guarda disciplina, horário e observações; o código dela fica em `src/modules/academic/todos.ts`.
 
 ## 8. Pendências
 
