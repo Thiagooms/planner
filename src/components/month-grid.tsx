@@ -6,9 +6,10 @@ import { Icon, type IconName } from "./icon";
 
 export type MonthDay = {
   date: string;
-  total: { value: number; label: string };
+  totals: { value: number; label: string; icon?: IconName }[];
   note?: { icon: IconName; label: string };
   entries: { key: string; content: ReactNode }[];
+  action?: ReactNode;
 };
 type MonthGridProps = { days: MonthDay[]; month: string; today: string; weekPath: string };
 
@@ -24,7 +25,7 @@ export function MonthGrid({ days, month, today, weekPath }: MonthGridProps) {
         ))}
       </div>
       <ol className="month-days">
-        {days.map(({ date, total, note, entries }) => (
+        {days.map(({ date, totals, note, entries, action }) => (
           <li key={date}>
             <Link
               className="month-day"
@@ -39,12 +40,15 @@ export function MonthGrid({ days, month, today, weekPath }: MonthGridProps) {
                 {formatDayTitle(date)}
                 {date === today && ", hoje"}
               </span>
-              {total.value > 0 && (
-                <span className="month-total">
-                  {total.value}
-                  <span className="sr-only"> {total.label}</span>
-                </span>
-              )}
+              {totals
+                .filter(({ value }) => value > 0)
+                .map(({ value, label, icon }) => (
+                  <span className="month-total" key={label} data-plain={icon && ""}>
+                    {icon && <Icon name={icon} />}
+                    {value}
+                    <span className="sr-only"> {label}</span>
+                  </span>
+                ))}
               {note && (
                 <span className="month-note">
                   <Icon name={note.icon} />
@@ -60,6 +64,7 @@ export function MonthGrid({ days, month, today, weekPath }: MonthGridProps) {
                 </ul>
               )}
             </Link>
+            {action}
           </li>
         ))}
       </ol>

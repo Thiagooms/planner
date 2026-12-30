@@ -22,7 +22,7 @@ function toMonthDay(day: AgendaDay): MonthDay {
   const isWholeDay = day.slots.every(({ status }) => status === "blocked");
   return {
     date: day.date,
-    total: { value: sessions.length, label: sessions.length === 1 ? "monitoria" : "monitorias" },
+    totals: [{ value: sessions.length, label: sessions.length === 1 ? "monitoria" : "monitorias" }],
     note: isBlocked(day) ? { icon: "lock", label: isWholeDay ? "Bloqueado" : "Bloqueio parcial" } : undefined,
     entries: sessions.map((session) => ({ key: session.ref, content: <SessionEntry session={session} /> })),
   };

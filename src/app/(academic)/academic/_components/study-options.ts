@@ -10,3 +10,6 @@ export const toStudyOptions = (courses: Course[], assessments: Assessment[]): St
   courses: courses.map(({ id, name }) => ({ id, name })),
   assessments: assessments.map(({ id, title, courseId }) => ({ id, title, courseId })),
 });
+
+export const includeSaved = <Option extends { id: string }>(options: Option[], saved: Option | null) =>
+  saved && !options.some(({ id }) => id === saved.id) ? [saved, ...options] : options;

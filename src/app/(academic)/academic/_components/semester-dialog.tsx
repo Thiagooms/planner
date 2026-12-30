@@ -34,7 +34,7 @@ export function SemesterButton({ label, semester, tone = "secondary" }: Semester
             semester && isDeleting ? (
               <DeleteConfirmation
                 label="Excluir semestre"
-                message={`O semestre ${semester.name}, os dias sem aula, as disciplinas e as avaliações dele serão apagados.`}
+                message={`O semestre ${semester.name}, os dias sem aula e as disciplinas dele serão apagados, com avaliações, faltas, blocos de estudo e pendências.`}
                 doneMessage="Semestre excluído."
                 onConfirm={() => callApi("DELETE", `academic/semesters/${semester.id}`)}
                 close={close}

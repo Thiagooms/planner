@@ -46,7 +46,7 @@ export function CourseButton({ semesterId, courses, course }: CourseButtonProps)
             course && isDeleting ? (
               <DeleteConfirmation
                 label="Excluir disciplina"
-                message={`${course.name}, os horários e as avaliações dela serão apagados.`}
+                message={`${course.name}, os horários, as avaliações, as faltas, os blocos de estudo e as pendências dela serão apagados.`}
                 doneMessage="Disciplina excluída."
                 onConfirm={() => callApi("DELETE", `academic/courses/${course.id}`)}
                 close={close}

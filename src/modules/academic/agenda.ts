@@ -5,6 +5,7 @@ import { listAssessments, type Assessment, type CourseLabel } from "./assessment
 import { listCourses, type Course } from "./courses";
 import { noClassPeriods, semesters } from "./schema";
 import { listStudyBlocks, type StudyBlock } from "./study-blocks";
+import { listTodos, type AcademicTodo } from "./todos";
 
 export type ClassMeeting = {
   courseId: string;
@@ -19,6 +20,7 @@ export type AcademicDay = {
   classes: ClassMeeting[];
   assessments: Assessment[];
   studyBlocks: StudyBlock[];
+  todos: AcademicTodo[];
 };
 
 export async function getAcademicDay(db: Database, userId: string, date: IsoDate) {
@@ -51,6 +53,7 @@ function getDays(db: Database, userId: string, dates: IsoDate[]): Promise<Academ
       const courses = await listCourses(tx, userId, terms.map(({ id }) => id));
       const assessments = await listAssessments(tx, userId, { from, to });
       const studyBlocks = await listStudyBlocks(tx, userId, { from, to });
+      const todos = await listTodos(tx, userId, { from, to });
 
       return dates.map((date) => {
         const covers = ({ startsOn, endsOn }: { startsOn: IsoDate; endsOn: IsoDate }) =>
@@ -64,6 +67,7 @@ function getDays(db: Database, userId: string, dates: IsoDate[]): Promise<Academ
           classes: classesOn(attended, weekdayOf(date)),
           assessments: assessments.filter((assessment) => assessment.date === date),
           studyBlocks: studyBlocks.filter((block) => block.date === date),
+          todos: todos.filter((todo) => todo.dueOn === date),
         };
       });
     },

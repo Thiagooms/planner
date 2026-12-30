@@ -43,6 +43,21 @@ export default async function AcademicTodayPage() {
     next ? listStudyBlocks(db, user.id, { assessmentId: next.id }) : [],
   ]);
 
+  const agenda = (
+    <section className="panel" aria-labelledby="agenda-title">
+      <div className="panel-header">
+        <h2 className="display panel-title" id="agenda-title">
+          Agenda de hoje
+        </h2>
+        <ReserveStudyButton
+          options={studyOptions}
+          suggestion={{ date: today, courseId: next?.courseId, assessmentId: next?.id }}
+        />
+      </div>
+      <DayAgenda day={day} studyOptions={studyOptions} />
+    </section>
+  );
+
   return (
     <div className="view">
       <header className="greeting">
@@ -52,23 +67,15 @@ export default async function AcademicTodayPage() {
         </p>
       </header>
       {semesters.length === 0 ? (
-        <NoSemester />
+        <>
+          <NoSemester />
+          {day.todos.length > 0 && agenda}
+        </>
       ) : (
         <>
           <div className={next ? "columns columns-even" : undefined}>
             {next && <NextAssessment assessment={next} studyBlocks={studyBlocks} today={today} />}
-            <section className="panel" aria-labelledby="agenda-title">
-              <div className="panel-header">
-                <h2 className="display panel-title" id="agenda-title">
-                  Agenda de hoje
-                </h2>
-                <ReserveStudyButton
-                  options={studyOptions}
-                  suggestion={{ date: today, courseId: next?.courseId, assessmentId: next?.id }}
-                />
-              </div>
-              <DayAgenda day={day} studyOptions={studyOptions} />
-            </section>
+            {agenda}
           </div>
           {following.length > 0 && (
             <section className="panel" aria-labelledby="upcoming-title">

@@ -143,10 +143,12 @@ describe("API do módulo profissional", () => {
     });
   });
 
-  it("cria e conclui afazer do Acadêmico", async () => {
+  it("cria e conclui pendência do Acadêmico", async () => {
     const [todos, todo] = routes.slice(-2) as [(typeof routes)[14], (typeof routes)[15]];
     const created = await todos.POST(request("POST", { text: "Ler", dueOn: "2026-03-03" }), context({}));
     expect(created.status).toBe(201);
+    const untimed = todos.POST(request("POST", { text: "Ler", startMinute: 840 }), context({}));
+    expect((await untimed).status).toBe(422);
     const { id: todoId } = (await created.json()).data;
     expect((await todo.PATCH(request("PATCH", { isDone: true }), context({ todoId }))).status).toBe(200);
     expect((await todo.DELETE(request("DELETE"), context({ todoId }))).status).toBe(204);

@@ -23,7 +23,7 @@ beforeEach(async () => {
 
 afterAll(() => db.$client.end());
 
-describe.each(modules)("afazeres e notas de $name", ({ own, other }) => {
+describe("afazeres do Profissional", () => {
   it("ordena por prazo, com os concluídos no fim", async () => {
     const texts = [
       ["Sem prazo", null],
@@ -32,15 +32,24 @@ describe.each(modules)("afazeres e notas de $name", ({ own, other }) => {
       ["Feito", "2026-03-01"],
     ] as const;
     const created = [];
-    for (const [text, dueOn] of texts) created.push(await createTodo(db, own.todos, userId, { text, dueOn }));
-    await updateTodo(db, own.todos, userId, created[3].id, { isDone: true });
-    const list = await listTodos(db, own.todos, userId);
+    for (const [text, dueOn] of texts) created.push(await createTodo(db, professional.todos, userId, { text, dueOn }));
+    await updateTodo(db, professional.todos, userId, created[3].id, { isDone: true });
+    const list = await listTodos(db, professional.todos, userId);
     expect(list.map(({ text }) => text)).toEqual(["Antes", "Depois", "Sem prazo", "Feito"]);
-    await deleteTodo(db, own.todos, userId, created[0].id);
-    expect(await listTodos(db, own.todos, userId)).toHaveLength(3);
-    expect(await listTodos(db, other.todos, userId)).toEqual([]);
+    await deleteTodo(db, professional.todos, userId, created[0].id);
+    expect(await listTodos(db, professional.todos, userId)).toHaveLength(3);
   });
 
+  it("não alcança afazeres de outro usuário", async () => {
+    const todo = await createTodo(db, professional.todos, userId, { text: "Meu", dueOn: null });
+    const notFound = { code: "not_found" };
+    expect(await listTodos(db, professional.todos, stranger)).toEqual([]);
+    await expect(updateTodo(db, professional.todos, stranger, todo.id, { isDone: true })).rejects.toMatchObject(notFound);
+    await expect(deleteTodo(db, professional.todos, stranger, todo.id)).rejects.toMatchObject(notFound);
+  });
+});
+
+describe.each(modules)("notas de $name", ({ own, other }) => {
   it("guarda, altera e exclui notas", async () => {
     const first = await createNote(db, own.notes, userId, { title: "Ideias", body: "Linha 1\nLinha 2" });
     await createNote(db, own.notes, userId, { title: "Outra", body: "" });
@@ -52,13 +61,9 @@ describe.each(modules)("afazeres e notas de $name", ({ own, other }) => {
   });
 
   it("não alcança dados de outro usuário nem do outro módulo", async () => {
-    const todo = await createTodo(db, own.todos, userId, { text: "Meu", dueOn: null });
     const note = await createNote(db, own.notes, userId, { title: "Minha", body: "" });
     const notFound = { code: "not_found" };
-    expect(await listTodos(db, own.todos, stranger)).toEqual([]);
     expect(await listNotes(db, own.notes, stranger)).toEqual([]);
-    await expect(updateTodo(db, own.todos, stranger, todo.id, { isDone: true })).rejects.toMatchObject(notFound);
-    await expect(deleteTodo(db, other.todos, userId, todo.id)).rejects.toMatchObject(notFound);
     await expect(updateNote(db, own.notes, stranger, note.id, { title: "X" })).rejects.toMatchObject(notFound);
     await expect(deleteNote(db, other.notes, userId, note.id)).rejects.toMatchObject(notFound);
   });

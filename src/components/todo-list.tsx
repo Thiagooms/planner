@@ -3,12 +3,10 @@
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { callApi, errorMessage } from "@/lib/api-client";
-import { addDays } from "@/lib/calendar";
-import { formatShortDate } from "@/lib/date-format";
 import type { Todo } from "@/modules/notebook/todos";
 import { Dialog } from "./dialog";
+import { DueTag } from "./due-tag";
 import { FormError } from "./form";
-import { Icon } from "./icon";
 import type { ModuleName } from "./root-document";
 import { useToast } from "./toast";
 import { TodoForm } from "./todo-form";
@@ -65,20 +63,6 @@ export function TodoList({ module, todos, today }: TodoListProps) {
   );
 }
 
-function DueTag({ dueOn, isDone, today }: { dueOn: string; isDone: boolean; today: string }) {
-  if (isDone) return <span className="tag">{formatShortDate(dueOn)}</span>;
-  if (dueOn < today) return <span className="tag tag-danger">Atrasado, {formatShortDate(dueOn)}</span>;
-  if (dueOn === today) {
-    return (
-      <span className="tag tag-warning">
-        <Icon name="warning" />
-        Hoje
-      </span>
-    );
-  }
-  return <span className="tag">{dueOn === addDays(today, 1) ? "Amanhã" : formatShortDate(dueOn)}</span>;
-}
-
 function TodoDialog({ module, todo, onClose }: { module: ModuleName; todo: Todo; onClose: () => void }) {
   const router = useRouter();
   const notify = useToast();
@@ -122,28 +106,6 @@ function TodoDialog({ module, todo, onClose }: { module: ModuleName; todo: Todo;
           </TodoForm>
           {error && <FormError>{error}</FormError>}
         </>
-      )}
-    </Dialog>
-  );
-}
-
-export function NewTodoDialog({ module, onClose }: { module: ModuleName; onClose: () => void }) {
-  const router = useRouter();
-  const notify = useToast();
-
-  return (
-    <Dialog title="Novo afazer" onClose={onClose}>
-      {(close) => (
-        <TodoForm
-          submitLabel="Adicionar"
-          autoFocus
-          onSave={async (values) => {
-            await callApi("POST", `${module}/todos`, values);
-            close();
-            router.refresh();
-            notify("Afazer adicionado.");
-          }}
-        />
       )}
     </Dialog>
   );

@@ -8,7 +8,7 @@ import { focusViewTitle } from "@/components/view-title";
 import { callApi } from "@/lib/api-client";
 import { formatTime, parseTimeValue, toTimeValue } from "@/lib/date-format";
 import type { StudyBlock } from "@/modules/academic/study-blocks";
-import type { StudyOptions } from "./study-options";
+import { includeSaved, type StudyOptions } from "./study-options";
 
 type Suggestion = { date: string; courseId?: string; assessmentId?: string };
 type StudyDialogProps = { options: StudyOptions; onClose: () => void } & (
@@ -47,9 +47,6 @@ export function EditStudyButton({ options, block }: { options: StudyOptions; blo
     </>
   );
 }
-
-const includeSaved = <Option extends { id: string }>(options: Option[], saved: Option | null) =>
-  saved && !options.some(({ id }) => id === saved.id) ? [saved, ...options] : options;
 
 function StudyDialog({ options, block, suggestion, onClose }: StudyDialogProps) {
   const { save, isPending, error } = useSave();

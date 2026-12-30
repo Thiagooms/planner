@@ -11,6 +11,7 @@ import { requireUser } from "@/modules/identity/session";
 import { DayAgenda } from "../_components/day-agenda";
 import { loadStudyOptions } from "../_components/load-study-options";
 import { ReserveStudyButton } from "../_components/study-dialog";
+import { NewTodoButton } from "../_components/todo-dialog";
 
 export const metadata: Metadata = { title: "Semana" };
 
@@ -25,7 +26,9 @@ export default async function AcademicWeekPage({ searchParams }: PageProps<"/aca
   const classes = days.flatMap((day) => day.classes).length;
   const assessments = days.flatMap((day) => day.assessments).length;
   const studyBlocks = days.flatMap((day) => day.studyBlocks).length;
+  const openTodos = days.flatMap((day) => day.todos).filter(({ isDone }) => !isDone).length;
   const isCurrentWeek = monday <= today && today <= sunday;
+  const suggestedDate = isCurrentWeek ? today : monday;
 
   return (
     <div className="view" key={monday}>
@@ -33,12 +36,14 @@ export default async function AcademicWeekPage({ searchParams }: PageProps<"/aca
         <div>
           <ViewTitle>{formatWeekTitle(monday, sunday)}</ViewTitle>
           <p>
-            {count(classes, "aula", "aulas")}, {count(assessments, "avaliação", "avaliações")} e{" "}
-            {count(studyBlocks, "bloco de estudo", "blocos de estudo")}.
+            {count(classes, "aula", "aulas")}, {count(assessments, "avaliação", "avaliações")},{" "}
+            {count(studyBlocks, "bloco de estudo", "blocos de estudo")} e{" "}
+            {count(openTodos, "pendência", "pendências")}.
           </p>
         </div>
         <div className="flex flex-wrap gap-2">
-          <ReserveStudyButton options={studyOptions} suggestion={{ date: isCurrentWeek ? today : monday }} />
+          <ReserveStudyButton options={studyOptions} suggestion={{ date: suggestedDate }} />
+          <NewTodoButton courses={studyOptions.courses} date={suggestedDate} />
           <WeekNav path="/academic/week" monday={monday} isCurrentWeek={isCurrentWeek} />
         </div>
       </header>

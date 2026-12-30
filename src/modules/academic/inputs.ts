@@ -92,3 +92,26 @@ export const studyBlockChangesInput = studyBlockFields
   .refine((changes) => Object.keys(changes).length > 0, "Informe pelo menos uma alteração.");
 
 export const absenceInput = z.strictObject({ date: isoDate, classCount: z.int().min(1).max(10).default(1) });
+
+const todoFields = z.strictObject({
+  text: text(300),
+  courseId: z.uuid().nullable(),
+  dueOn: isoDate.nullable(),
+  startMinute: minute.nullable(),
+  endMinute: minute.nullable(),
+  details: optionalText(500),
+  isDone: z.boolean(),
+});
+
+export const todoInput = todoFields.extend({
+  courseId: todoFields.shape.courseId.default(null),
+  dueOn: todoFields.shape.dueOn.default(null),
+  startMinute: todoFields.shape.startMinute.default(null),
+  endMinute: todoFields.shape.endMinute.default(null),
+  isDone: todoFields.shape.isDone.default(false),
+});
+
+export const todoChangesInput = todoFields
+  .extend({ details: todoFields.shape.details.unwrap() })
+  .partial()
+  .refine((changes) => Object.keys(changes).length > 0, "Informe pelo menos uma alteração.");

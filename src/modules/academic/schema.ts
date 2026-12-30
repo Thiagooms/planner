@@ -1,5 +1,6 @@
 import { sql } from "drizzle-orm";
 import {
+  boolean,
   check,
   date,
   foreignKey,
@@ -13,7 +14,7 @@ import {
   uuid,
 } from "drizzle-orm/pg-core";
 import { users } from "@/modules/identity/schema";
-import { defineNotes, defineTodos } from "@/modules/notebook/tables";
+import { defineNotes } from "@/modules/notebook/tables";
 
 export const academicSchema = pgSchema("academic");
 
@@ -202,5 +203,37 @@ export const studyBlocks = academicSchema.table(
   ],
 );
 
-export const todos = defineTodos(academicSchema);
+export const todos = academicSchema.table(
+  "todos",
+  {
+    id: id(),
+    userId: userId(),
+    courseId: uuid("course_id"),
+    text: text("text").notNull(),
+    dueOn: date("due_on", { mode: "string" }),
+    startMinute: smallint("start_minute"),
+    endMinute: smallint("end_minute"),
+    details: text("details"),
+    isDone: boolean("is_done").notNull().default(false),
+    createdAt: createdAt(),
+  },
+  (table) => [
+    index("todos_user_idx").on(table.userId),
+    index("todos_course_idx").on(table.courseId),
+    check(
+      "todos_start_check",
+      sql`${table.startMinute} is null or (${table.dueOn} is not null and ${table.startMinute} between 0 and 1439)`,
+    ),
+    check(
+      "todos_end_check",
+      sql`${table.endMinute} is null or (${table.startMinute} is not null and ${table.endMinute} between ${table.startMinute} + 1 and 1439)`,
+    ),
+    foreignKey({
+      name: "todos_course_fk",
+      columns: [table.courseId, table.userId],
+      foreignColumns: [courses.id, courses.userId],
+    }).onDelete("cascade"),
+  ],
+);
+
 export const notes = defineNotes(academicSchema);

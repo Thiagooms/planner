@@ -3,6 +3,7 @@ import { formatTime, WEEKDAYS } from "@/lib/date-format";
 import type { Assessment, AssessmentInput } from "./assessments";
 import type { ClassTime, CourseHue } from "./courses";
 import type { Semester } from "./semesters";
+import type { AcademicTodo } from "./todos";
 
 export const HUES: Record<CourseHue, string> = {
   sky: "Azul",
@@ -69,6 +70,18 @@ export function suggestHue(takenHues: CourseHue[]) {
 export function describeSchedule({ weekday, startMinute, endMinute }: ClassTime) {
   const day = WEEKDAYS.find((candidate) => candidate.weekday === weekday)!.label;
   return `${day}, das ${formatTime(startMinute)} às ${formatTime(endMinute)}`;
+}
+
+type TodoSummary = Pick<AcademicTodo, "course" | "startMinute" | "endMinute" | "details">;
+
+export function describeTodo(
+  { course, startMinute, endMinute, details }: TodoSummary,
+  { withStart }: { withStart: boolean },
+) {
+  const start = withStart && startMinute !== null && formatTime(startMinute);
+  const end = endMinute !== null && formatTime(endMinute);
+  const time = start ? (end ? `Das ${start} às ${end}` : `Às ${start}`) : end && `Até ${end}`;
+  return [time, course?.name ?? "Geral", details?.replace(/\.$/, "")].filter(Boolean).join(". ");
 }
 
 const gradeFormat = new Intl.NumberFormat("pt-BR", { minimumFractionDigits: 1, maximumFractionDigits: 2 });

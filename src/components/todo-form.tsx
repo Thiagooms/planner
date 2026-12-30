@@ -7,6 +7,9 @@ import { useSubmit } from "./use-submit";
 
 type TodoValues = Pick<Todo, "text" | "dueOn">;
 type TodoFormProps = {
+  label?: string;
+  dateLabel?: string;
+  missingText?: string;
   initial?: TodoValues;
   submitLabel: string;
   onSave: (values: TodoValues) => Promise<void>;
@@ -16,7 +19,16 @@ type TodoFormProps = {
 
 const EMPTY: TodoValues = { text: "", dueOn: null };
 
-export function TodoForm({ initial = EMPTY, submitLabel, onSave, autoFocus, children }: TodoFormProps) {
+export function TodoForm({
+  label = "Afazer",
+  dateLabel = "Prazo (opcional)",
+  missingText = "Escreva o afazer.",
+  initial = EMPTY,
+  submitLabel,
+  onSave,
+  autoFocus,
+  children,
+}: TodoFormProps) {
   const { submit, isPending, error } = useSubmit();
   const [text, setText] = useState(initial.text);
   const [dueOn, setDueOn] = useState(initial.dueOn ?? "");
@@ -26,7 +38,7 @@ export function TodoForm({ initial = EMPTY, submitLabel, onSave, autoFocus, chil
     event.preventDefault();
     const input = event.currentTarget.querySelector("input");
     if (!text.trim()) {
-      setTextError("Escreva o afazer.");
+      setTextError(missingText);
       input?.focus();
       return;
     }
@@ -42,7 +54,7 @@ export function TodoForm({ initial = EMPTY, submitLabel, onSave, autoFocus, chil
     <form className="form" noValidate onSubmit={handleSubmit}>
       <div className="grid gap-3 sm:grid-cols-[minmax(0,1fr)_auto]">
         <TextField
-          label="Afazer"
+          label={label}
           value={text}
           maxLength={300}
           data-autofocus={autoFocus ? "" : undefined}
@@ -53,7 +65,7 @@ export function TodoForm({ initial = EMPTY, submitLabel, onSave, autoFocus, chil
           }}
         />
         <TextField
-          label="Prazo (opcional)"
+          label={dateLabel}
           type="date"
           min="2000-01-01"
           max="2100-12-31"
